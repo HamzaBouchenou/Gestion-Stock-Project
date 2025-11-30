@@ -1,5 +1,6 @@
 package com.spring.project_GestionStock.service;
 
+import com.spring.project_GestionStock.dto.CategoryDTO;
 import com.spring.project_GestionStock.dto.ProductDTO;
 import com.spring.project_GestionStock.model.Product;
 import com.spring.project_GestionStock.repository.ProductRepository;
@@ -32,10 +33,18 @@ public class ProductServiceImpl implements ProductService {
         dto.setStockQuantity(product.getStockQuantity());
         dto.setImageUrl(product.getImageUrl());
         if (product.getCategory() != null) {
-            dto.setCategoryId(product.getCategory().getId());
-        }
-        return dto;
+			CategoryDTO catDto = new CategoryDTO();
+			catDto.setId(product.getCategory().getId());
+			catDto.setName(product.getCategory().getName());
+			catDto.setDescription(product.getCategory().getDescription());
+
+			dto.setCategory(catDto);
+    } else {
+        dto.setCategory(null);
     }
+
+    return dto;
+}
 
     // --- Create Product ---
     @Override
