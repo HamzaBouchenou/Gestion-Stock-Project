@@ -64,7 +64,6 @@ public class CategoryController {
         dto.setId(category.getId());
         dto.setName(category.getName());
         dto.setDescription(category.getDescription());
-        dto.setProducts(null);  
         return dto;
     }
 
