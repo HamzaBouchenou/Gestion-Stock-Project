@@ -12,6 +12,9 @@ export default function App() {
   return (
     <BrowserRouter>
       <Navbar />
+function App() {
+
+}
 
       <Routes>
         {/* HOME REDIRECT */}
