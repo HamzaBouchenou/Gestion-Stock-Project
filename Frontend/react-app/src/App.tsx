@@ -1,24 +1,25 @@
+import React from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import Navbar from "./assets/components/Navbar";
+import {Sidebar} from "@/components/sidebar";
 
-import ProductList from "./assets/pages/products/ProductList";
-import ProductForm from "./assets/pages/products/ProductForm";
-import ProductDetails from "./assets/pages/products/ProductDetails";
+import ProductList from "@/pages/products/ProductList";
+import ProductForm from "@/pages/products/ProductForm";
+import ProductDetails from "@/pages/products/ProductDetails";
 
-import CategoryList from "./assets/pages/categories/CategoryList";
-import CategoryForm from "./assets/pages/categories/CategoryForm";
+import CategoryList from "@/pages/categories/CategoryList";
+import CategoryForm from "@/pages/categories/CategoryForm";
+import DashboardPage from "./pages/DashboardPage";
 
-export default function App() {
+const App: React.FC = () => {
   return (
     <BrowserRouter>
-      <Navbar />
-function App() {
-
-}
+      <Sidebar />
 
       <Routes>
         {/* HOME REDIRECT */}
-        <Route path="/" element={<Navigate to="/products" />} />
+        <Route path="/" element={<Navigate to="/dashboard" />} />
+        {/* DASHBOARD */}
+        <Route path="/dashboard" element={<DashboardPage />} />
 
         {/* PRODUCTS */}
         <Route path="/products" element={<ProductList />} />
@@ -33,4 +34,7 @@ function App() {
       </Routes>
     </BrowserRouter>
   );
-}
+};
+
+export default App;
+

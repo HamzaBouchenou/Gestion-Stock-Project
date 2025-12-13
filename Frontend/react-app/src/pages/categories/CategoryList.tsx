@@ -2,11 +2,20 @@ import { useEffect, useState } from "react";
 import { getCategories, deleteCategory } from "../../api/categoryService";
 import { Link } from "react-router-dom";
 
+interface Category {
+  id?: number | string; 
+  name: string;
+  description: string;
+}
+
 export default function CategoryList() {
-  const [categories, setCategories] = useState([]);
+  const [categories, setCategories] = useState<Category[]>([]);
 
   const load = () => getCategories().then(res => setCategories(res.data));
-  useEffect(() => { load(); }, []);
+
+  useEffect(() => { 
+    load(); 
+  }, []);
 
   return (
     <div className="p-6 max-w-5xl mx-auto">
@@ -37,7 +46,7 @@ export default function CategoryList() {
           <tbody>
             {categories.length === 0 && (
               <tr>
-                <td colSpan="3" className="p-6 text-center text-gray-500">
+                <td colSpan={3} className="p-6 text-center text-gray-500">
                   Aucune catégorie trouvée.
                 </td>
               </tr>
@@ -62,12 +71,11 @@ export default function CategoryList() {
                     </Link>
 
                     <button
-                      onClick={() => deleteCategory(c.id).then(() => load())}
+                      onClick={() => c.id && deleteCategory(c.id).then(() => load())}
                       className="px-3 py-1 rounded-lg text-red-700 bg-red-100 hover:bg-red-200 transition"
                     >
                       Supprimer
                     </button>
-
                   </div>
                 </td>
               </tr>
