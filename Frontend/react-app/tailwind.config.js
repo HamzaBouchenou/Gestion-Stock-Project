@@ -1,1 +1,1 @@
-"export default{content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],theme: { extend: {} },plugins: [],}" 
+"export default{darkMode:'class', content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],theme: { extend: {colors:{'chart-2': '#f97316', 'chart-3': '#3b82f6','primary': '#10b981',}} },plugins: [],}" 

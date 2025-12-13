@@ -1,18 +1,21 @@
-import { useEffect, useState } from "react";
-import { createCategory, getCategory, updateCategory } from "../../api/categoryService";
+import { useEffect, useState, FormEvent } from "react";
+import { createCategory, getCategory, updateCategory,Category } from "../../api/categoryService";
 import { useNavigate, useParams } from "react-router-dom";
 
+
 export default function CategoryForm() {
-  const { id } = useParams();
+  const { id } = useParams<{ id: string }>();
   const navigate = useNavigate();
 
-  const [cat, setCat] = useState({ name: "", description: "" });
+  const [cat, setCat] = useState<Category>({ name: "", description: "" });
 
   useEffect(() => {
-    if (id) getCategory(id).then(res => setCat(res.data));
-  }, []);
+    if (id) {
+      getCategory(id).then((res) => setCat(res.data));
+    }
+  }, [id]);
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     if (id) await updateCategory(id, cat);
     else await createCategory(cat);
@@ -21,7 +24,6 @@ export default function CategoryForm() {
 
   return (
     <div className="p-6 max-w-xl mx-auto">
-
       {/* TITLE */}
       <h2 className="text-3xl font-bold mb-6 text-gray-800">
         {id ? "✏️ Modifier" : "➕ Ajouter"} une Catégorie
@@ -30,7 +32,6 @@ export default function CategoryForm() {
       {/* CARD */}
       <div className="bg-white shadow-lg rounded-xl p-6">
         <form onSubmit={handleSubmit} className="space-y-5">
-
           {/* NOM */}
           <div>
             <label className="block font-medium mb-1 text-gray-700">
@@ -59,6 +60,7 @@ export default function CategoryForm() {
 
           {/* BUTTON */}
           <button
+            type="submit"
             className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg shadow-md transition font-semibold"
           >
             Enregistrer

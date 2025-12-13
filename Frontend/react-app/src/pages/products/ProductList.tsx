@@ -1,13 +1,14 @@
 import { useEffect, useState } from "react";
-import { getProducts, deleteProduct, searchProducts } from "../../api/productService";
+import { getProducts, deleteProduct, searchProducts,Product } from "../../api/productService";
 import { Link } from "react-router-dom";
 
+
 export default function ProductList() {
-  const [products, setProducts] = useState([]);
-  const [keyword, setKeyword] = useState("");
+  const [products, setProducts] = useState<Product[]>([]);
+  const [keyword, setKeyword] = useState<string>("");
 
   const loadProducts = () => {
-    getProducts().then(res => setProducts(res.data));
+    getProducts().then((res: { data: Product[] }) => setProducts(res.data));
   };
 
   useEffect(() => {
@@ -15,14 +16,15 @@ export default function ProductList() {
   }, []);
 
   const handleSearch = async () => {
-    if (keyword.trim() === "") loadProducts();
-    else {
+    if (keyword.trim() === "") {
+      loadProducts();
+    } else {
       const res = await searchProducts(keyword);
-      setProducts(res.data);
+      setProducts(res.data as Product[]);
     }
   };
 
-  const handleDelete = async (id) => {
+  const handleDelete = async (id: number) => {
     await deleteProduct(id);
     loadProducts();
   };
@@ -31,7 +33,10 @@ export default function ProductList() {
     <div className="p-6">
       <div className="flex justify-between items-center mb-4">
         <h2 className="text-2xl font-bold">Produits</h2>
-        <Link to="/products/new" className="px-4 py-2 bg-blue-600 text-white rounded-lg">
+        <Link
+          to="/products/new"
+          className="px-4 py-2 bg-blue-600 text-white rounded-lg"
+        >
           + Nouveau Produit
         </Link>
       </div>
@@ -42,7 +47,10 @@ export default function ProductList() {
           placeholder="Recherche..."
           onChange={(e) => setKeyword(e.target.value)}
         />
-        <button onClick={handleSearch} className="px-4 py-2 bg-gray-800 text-white rounded">
+        <button
+          onClick={handleSearch}
+          className="px-4 py-2 bg-gray-800 text-white rounded"
+        >
           Rechercher
         </button>
       </div>
@@ -60,23 +68,29 @@ export default function ProductList() {
         </thead>
 
         <tbody>
-          {products.map(p => (
+          {products.map((p) => (
             <tr key={p.id} className="border">
               <td className="p-2 border">{p.name}</td>
               <td className="p-2 border">{p.sku}</td>
               <td className="p-2 border">{p.price} MAD</td>
-              <td className="p-2 border" >
+              <td className="p-2 border">
                 {p.stockQuantity <= 10 ? (
                   <span className="px-2 py-1 bg-red-500 text-white rounded">
-                     Low
+                    Low
                   </span>
-                ) : p.stockQuantity}
+                ) : (
+                  p.stockQuantity
+                )}
               </td>
               <td className="p-2 border">{p.category?.name}</td>
 
               <td className="p-2 flex space-x-2">
-                <Link to={`/products/${p.id}`} className="text-blue-600">Voir</Link>
-                <Link to={`/products/edit/${p.id}`} className="text-yellow-600">Modifier</Link>
+                <Link to={`/products/${p.id}`} className="text-blue-600">
+                  Voir
+                </Link>
+                <Link to={`/products/edit/${p.id}`} className="text-yellow-600">
+                  Modifier
+                </Link>
                 <button
                   onClick={() => handleDelete(p.id)}
                   className="text-red-600"
@@ -87,7 +101,6 @@ export default function ProductList() {
             </tr>
           ))}
         </tbody>
-
       </table>
     </div>
   );
