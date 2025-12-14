@@ -25,5 +25,7 @@ public interface ProductService {
 
     List<ProductDTO> searchProducts(String keyword);
 
-	
+    Product getProductByIdEntity(Long id); 
+
+
 }
