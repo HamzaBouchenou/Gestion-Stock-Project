@@ -1,85 +1,104 @@
-"use client"
-
-import { useState } from "react"
-import { Link } from "react-router-dom";
-import { cn } from "@/lib/utils"
+import { useState, useEffect } from "react"
+import { Link, useLocation } from "react-router-dom"
 import {
   LayoutDashboard,
   Package,
+  Tags,
   ShoppingCart,
+  TrendingUp,
   Users,
+  Truck,
   BarChart3,
-  Settings,
   ChevronLeft,
   ChevronRight,
-  AlertTriangle,
-  Truck,
-  FileText,
 } from "lucide-react"
-import { Button } from "@/components/ui/button"
 
 const navItems = [
-  { icon: LayoutDashboard, label: "Overview", href: "/", active: true },
-  { icon: Package, label: "Products", href: "/products" },
-  { icon: ShoppingCart, label: "Orders", href: "/orders" },
-  { icon: Truck, label: "Suppliers", href: "/suppliers" },
-  { icon: AlertTriangle, label: "Low Stock", href: "/low-stock" },
-  { icon: BarChart3, label: "Analytics", href: "/analytics" },
-  { icon: FileText, label: "Reports", href: "/reports" },
-  { icon: Users, label: "Users", href: "/users" },
-  { icon: Settings, label: "Settings", href: "/settings" },
+  { icon: LayoutDashboard, label: "Dashboard", to: "/dashboard" },
+  { icon: Package, label: "Produits", to: "/products" },
+  { icon: Tags, label: "Catégories", to: "/categories" },
+  { icon: ShoppingCart, label: "Achats", to: "/purchases" },
+  { icon: TrendingUp, label: "Ventes", to: "/sales" },
+  { icon: Users, label: "Clients", to: "/clients" },
+  { icon: Truck, label: "Fournisseurs", to: "/suppliers" },
+  { icon: BarChart3, label: "Analytics", to: "/analytics" },
 ]
 
-export function Sidebar() {
+export default function Sidebar() {
   const [collapsed, setCollapsed] = useState(false)
+  const location = useLocation()
+
+  /* 🔥 THIS IS THE FIX */
+  useEffect(() => {
+    document.documentElement.style.setProperty(
+      "--sidebar-width",
+      collapsed ? "4rem" : "16rem"
+    )
+  }, [collapsed])
 
   return (
     <aside
-      className={cn(
-        "fixed left-0 top-0 z-40 h-screen bg-sidebar border-r border-sidebar-border transition-all duration-300",
-        collapsed ? "w-16" : "w-64",
-      )}
+      className={`fixed left-0 top-0 z-40 h-screen bg-[#0b0f14] border-r border-gray-800 transition-all duration-300 ${
+        collapsed ? "w-16" : "w-64"
+      }`}
     >
       <div className="flex h-full flex-col">
-        <div className="flex h-16 items-center justify-between border-b border-sidebar-border px-4">
-          {!collapsed && <span className="text-lg font-semibold text-sidebar-foreground">InvenTrack</span>}
-          <Button
-            variant="ghost"
-            size="icon"
+        {/* LOGO */}
+        <div className="flex h-16 items-center justify-between px-4 border-b border-gray-800">
+          {!collapsed && (
+            <span className="text-lg font-bold text-white">
+              InvenTrack
+            </span>
+          )}
+          <button
             onClick={() => setCollapsed(!collapsed)}
-            className="text-sidebar-foreground hover:bg-sidebar-accent"
+            className="text-gray-400 hover:text-white"
           >
-            {collapsed ? <ChevronRight className="h-4 w-4" /> : <ChevronLeft className="h-4 w-4" />}
-          </Button>
+            {collapsed ? (
+              <ChevronRight size={18} />
+            ) : (
+              <ChevronLeft size={18} />
+            )}
+          </button>
         </div>
 
-        <nav className="flex-1 space-y-1 px-2 py-4">
-          {navItems.map((item) => (
-        <Link
-          key={item.label}
-          to={item.href} // use 'to' instead of 'href'
-          className={cn(
-            "flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm transition-colors",
-            item.active
-              ? "bg-sidebar-accent text-sidebar-primary"
-              : "text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-accent-foreground"
-          )}
-        >
-          <item.icon className="h-5 w-5 shrink-0" />
-          {!collapsed && <span>{item.label}</span>}
-        </Link>
-          ))}
+        {/* NAV */}
+        <nav className="flex-1 px-2 py-4 space-y-1">
+          {navItems.map((item) => {
+            const active = location.pathname.startsWith(item.to)
+
+            return (
+              <Link
+                key={item.label}
+                to={item.to}
+                className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm transition
+                  ${
+                    active
+                      ? "bg-blue-600 text-white"
+                      : "text-gray-400 hover:bg-gray-800 hover:text-white"
+                  }`}
+              >
+                <item.icon className="h-5 w-5 shrink-0" />
+                {!collapsed && <span>{item.label}</span>}
+              </Link>
+            )
+          })}
         </nav>
 
-        <div className="border-t border-sidebar-border p-4">
-          <div className={cn("flex items-center gap-3", collapsed && "justify-center")}>
-            <div className="h-8 w-8 rounded-full bg-primary flex items-center justify-center text-primary-foreground text-sm font-medium">
-              JD
+        {/* USER */}
+        <div className="p-4 border-t border-gray-800">
+          <div
+            className={`flex items-center gap-3 ${
+              collapsed ? "justify-center" : ""
+            }`}
+          >
+            <div className="h-9 w-9 rounded-full bg-blue-600 flex items-center justify-center text-white font-semibold">
+              H
             </div>
             {!collapsed && (
-              <div className="flex flex-col">
-                <span className="text-sm font-medium text-sidebar-foreground">John Doe</span>
-                <span className="text-xs text-muted-foreground">Admin</span>
+              <div>
+                <p className="text-sm text-white">Hamza</p>
+                <p className="text-xs text-gray-400">Admin</p>
               </div>
             )}
           </div>
@@ -88,4 +107,3 @@ export function Sidebar() {
     </aside>
   )
 }
-
