@@ -31,6 +31,6 @@ public class EntityMapper {
 
     public UserDTO toDTO(User u) {
         if (u == null) return null;
-        return new UserDTO(u.getId(), u.getUsername(), u.getEmail(), null, u.getRole(), null);
+        return new UserDTO(u.getId(), u.getUsername(), u.getEmail(), u.getRole(), null);
     }
 }

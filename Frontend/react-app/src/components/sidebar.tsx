@@ -1,5 +1,7 @@
 import { useState, useEffect } from "react"
-import { Link, useLocation } from "react-router-dom"
+import { Link,  useLocation,useNavigate } from "react-router-dom"
+import { clearAuth } from "@/api/authService"
+import { cn } from "@/lib/utils"
 import {
   LayoutDashboard,
   Package,
@@ -11,7 +13,18 @@ import {
   BarChart3,
   ChevronLeft,
   ChevronRight,
+  User,
+  LogOut,
 } from "lucide-react"
+
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+  DropdownMenuLabel,
+} from "@/components/ui/dropdown-menu"
 
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", to: "/dashboard" },
@@ -24,11 +37,19 @@ const navItems = [
   { icon: BarChart3, label: "Analytics", to: "/analytics" },
 ]
 
+
+
+
 export default function Sidebar() {
   const [collapsed, setCollapsed] = useState(false)
   const location = useLocation()
+  const navigate = useNavigate()
 
-  /* 🔥 THIS IS THE FIX */
+  const logout = () => {
+    clearAuth();
+    navigate("/login", { replace: true });
+  };
+
   useEffect(() => {
     document.documentElement.style.setProperty(
       "--sidebar-width",
@@ -86,23 +107,49 @@ export default function Sidebar() {
         </nav>
 
         {/* USER */}
-        <div className="p-4 border-t border-gray-800">
-          <div
-            className={`flex items-center gap-3 ${
-              collapsed ? "justify-center" : ""
-            }`}
-          >
-            <div className="h-9 w-9 rounded-full bg-blue-600 flex items-center justify-center text-white font-semibold">
-              H
-            </div>
-            {!collapsed && (
-              <div>
-                <p className="text-sm text-white">Hamza</p>
-                <p className="text-xs text-gray-400">Admin</p>
-              </div>
-            )}
-          </div>
+<div className="p-4 border-t border-gray-800">
+  <DropdownMenu>
+    <DropdownMenuTrigger asChild>
+      <button
+        className={cn(
+          "flex items-center gap-3 w-full rounded-lg p-2 -m-2 hover:bg-gray-800 transition-colors",
+          collapsed && "justify-center"
+        )}
+      >
+        <div className="h-9 w-9 rounded-full bg-blue-600 flex items-center justify-center text-white font-semibold shrink-0">
+          H
         </div>
+
+        {!collapsed && (
+          <div className="text-left">
+            <p className="text-sm text-white">Hamza</p>
+            <p className="text-xs text-gray-400">Admin</p>
+          </div>
+        )}
+      </button>
+    </DropdownMenuTrigger>
+
+    <DropdownMenuContent
+      align="start"
+      side="top"
+      className="w-56 mb-2 bg-gray-900 border border-gray-800 text-white"
+    >
+
+      <DropdownMenuItem className="cursor-pointer focus:bg-gray-800">
+        <User className="mr-2 h-4 w-4" />
+        <span>Profile</span>
+      </DropdownMenuItem>
+
+      <DropdownMenuSeparator className="bg-gray-800" />
+
+      <DropdownMenuItem  onClick={logout} className="cursor-pointer text-red-500 focus:text-red-500 focus:bg-gray-800">
+        <LogOut className="mr-2 h-4 w-4" />
+        <span>Logout</span>
+      </DropdownMenuItem>
+    </DropdownMenuContent>
+  </DropdownMenu>
+</div>
+
       </div>
     </aside>
   )

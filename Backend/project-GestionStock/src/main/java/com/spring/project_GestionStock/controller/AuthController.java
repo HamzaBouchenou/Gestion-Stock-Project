@@ -7,12 +7,16 @@ import com.spring.project_GestionStock.dto.auth.RegisterRequest;
 import com.spring.project_GestionStock.enums.UserRole;
 import com.spring.project_GestionStock.model.User;
 import com.spring.project_GestionStock.repository.UserRepository;
+import com.spring.project_GestionStock.security.CustomUserDetails;
 import com.spring.project_GestionStock.security.CustomUserDetailsService;
 import com.spring.project_GestionStock.security.JwtUtil;
+import org.jspecify.annotations.NullMarked;
+import org.jspecify.annotations.Nullable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -77,10 +81,15 @@ public class AuthController {
                 )
         );
 
-        // Generate JWT token
-        String jwt = jwtUtil.generateToken(userDetails);
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        CustomUserDetails customUserDetails = (CustomUserDetails) authentication.getPrincipal();
 
-        // Return JWT
-        return ResponseEntity.ok(new AuthResponse(jwt));
+        // Generate JWT token and role
+        String jwt = jwtUtil.generateToken(customUserDetails);
+
+
+
+        // Return JWT and role
+        return ResponseEntity.ok(new AuthResponse(jwt,customUserDetails.getRole()));
     }
 }
