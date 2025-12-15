@@ -2,6 +2,8 @@ package com.spring.project_GestionStock.security;
 
 import com.spring.project_GestionStock.model.User;
 import com.spring.project_GestionStock.repository.UserRepository;
+import lombok.Getter;
+import lombok.Setter;
 import org.jspecify.annotations.NullMarked;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
@@ -25,7 +27,7 @@ public class CustomUserDetailsService  implements UserDetailsService {
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
         User user = userRepo.findByUsername(username).orElseThrow(() -> new UsernameNotFoundException("Username not found"));
         String authority = "ROLE_" + user.getRole().name();
-        return new org.springframework.security.core.userdetails.User(user.getUsername(), user.getPassword(), List.of(new SimpleGrantedAuthority(authority)));
+        return new CustomUserDetails(user);
     }
 
     public UserDetails loadUserByUsernameOrEmail(String usernameOrEmail) throws UsernameNotFoundException {
@@ -34,10 +36,6 @@ public class CustomUserDetailsService  implements UserDetailsService {
                 .orElseThrow(() -> new UsernameNotFoundException("User not found"));
 
         String authority = "ROLE_" + user.getRole().name();
-        return new org.springframework.security.core.userdetails.User(
-                user.getUsername(),
-                user.getPassword(),
-                List.of(new SimpleGrantedAuthority(authority))
-        );
+        return new CustomUserDetails(user);
     }
 }

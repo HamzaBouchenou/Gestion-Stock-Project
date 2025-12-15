@@ -26,7 +26,6 @@ public class UserServiceImpl implements UserService {
         dto.setId(user.getId());
         dto.setUsername(user.getUsername());
         dto.setEmail(user.getEmail());
-        dto.setPassword(user.getPassword());
         dto.setRole(user.getRole());
         dto.setTransactions(null); // pour éviter boucle infinie
         return dto;

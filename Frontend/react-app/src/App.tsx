@@ -1,26 +1,22 @@
-import React from "react";
 import { Toaster } from "react-hot-toast";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import Sidebar from "@/components/sidebar"
-
-
+import AuthLayout from "./layouts/AuthLayout";
+import LoginPage from "@/pages/LoginPage";
+import DashboardPage from "@/pages/DashboardPage";
 import ProductList from "@/pages/products/ProductList";
 import ProductForm from "@/pages/products/ProductForm";
 import ProductDetails from "@/pages/products/ProductDetails";
-
 import CategoryList from "@/pages/categories/CategoryList";
 import CategoryForm from "@/pages/categories/CategoryForm";
-import DashboardPage from "./pages/DashboardPage";
+import RequireAuth from "./components/RequireAuth";
+import DashboardLayout from "./layouts/DashboardLayout";
 
-const App: React.FC = () => {
+const App = () => {
   return (
     <BrowserRouter>
-  <Sidebar />
 
-  <div
-    style={{ marginLeft: "var(--sidebar-width)" }}
-    className="transition-all duration-300"
-  >
+
     <Toaster
       position="top-right"
       toastOptions={{
@@ -32,23 +28,35 @@ const App: React.FC = () => {
       }}
     />
 
-    <Routes>
-      <Route path="/" element={<Navigate to="/dashboard" />} />
-      <Route path="/dashboard" element={<DashboardPage />} />
+      <Routes>
+        {/* Public routes */}
+        <Route element={<AuthLayout />}>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/" element={<Navigate to="/login" />} />
+        </Route>
 
-      <Route path="/products" element={<ProductList />} />
-      <Route path="/products/new" element={<ProductForm />} />
-      <Route path="/products/edit/:id" element={<ProductForm />} />
-      <Route path="/products/:id" element={<ProductDetails />} />
-
-      <Route path="/categories" element={<CategoryList />} />
-      <Route path="/categories/new" element={<CategoryForm />} />
-      <Route path="/categories/edit/:id" element={<CategoryForm />} />
-    </Routes>
-  </div>
+        {/* Protected routes with layout */}
+        <Route
+          element={
+            <RequireAuth>
+              <DashboardLayout />
+            </RequireAuth>
+          }
+        >
+          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/products" element={<ProductList />} />
+          <Route path="/products/new" element={<ProductForm />} />
+          <Route path="/products/edit/:id" element={<ProductForm />} />
+          <Route path="/products/:id" element={<ProductDetails />} />
+          <Route path="/categories" element={<CategoryList />} />
+          <Route path="/categories/new" element={<CategoryForm />} />
+          <Route path="/categories/edit/:id" element={<CategoryForm />} />
+        </Route>
+      </Routes>
 </BrowserRouter>
   );
 };
 
 export default App;
+
 

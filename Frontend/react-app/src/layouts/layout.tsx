@@ -1,6 +1,6 @@
 import React, { ReactNode } from "react"; // for React usage
-import "./index.css";
-import { Analytics } from "@vercel/analytics/next"
+import "../index.css";
+import { Analytics } from "@vercel/analytics/react"
 
 interface LayoutProps {
   children: ReactNode;
