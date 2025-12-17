@@ -48,7 +48,7 @@ public class SupplierController {
     }
 
     // ----------- GET ALL -----------
-    @PreAuthorize("hasRole('ADMIN')")
+    @PreAuthorize("hasAnyRole('ADMIN', 'MANAGER')")
     @GetMapping
     public List<SupplierDTO> getAllSuppliers() {
         return supplierService.getAllSuppliers(); // déjà List<SupplierDTO>

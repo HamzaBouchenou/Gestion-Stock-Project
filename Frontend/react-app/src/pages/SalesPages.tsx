@@ -45,6 +45,7 @@ interface SummaryStat {
 
 export default function SalesPage() {
   const [searchTerm, setSearchTerm] = useState("")
+  const [statusFilter, setStatusFilter] = useState<string>("ALL")
   const [dialogOpen, setDialogOpen] = useState(false)
   const [sales, setSales] = useState<Sale[]>([])
   const [clients, setClients] = useState<Client[]>([])
@@ -86,13 +87,17 @@ export default function SalesPage() {
     }
   }
 
-  // Filter sales based on search term
-  const filteredSales = sales.filter(
-    (sale) =>
+  // Filter sales based on search term and status
+  const filteredSales = sales.filter((sale) => {
+    const matchesSearch =
       sale.id.toString().toLowerCase().includes(searchTerm.toLowerCase()) ||
       sale.client?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      sale.product?.name?.toLowerCase().includes(searchTerm.toLowerCase()),
-  )
+      sale.product?.name?.toLowerCase().includes(searchTerm.toLowerCase())
+    
+    const matchesStatus = statusFilter === "ALL" || sale.status === statusFilter
+    
+    return matchesSearch && matchesStatus
+  })
 
   // Calculate statistics
   const calculateStats = (): SummaryStat[] => {
@@ -466,14 +471,27 @@ export default function SalesPage() {
           <CardHeader className="pb-4">
             <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
               <CardTitle className="text-base font-medium">Sales Orders ({filteredSales.length})</CardTitle>
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  placeholder="Search by ID, customer, or product..."
-                  className="w-full sm:w-80 bg-secondary border-0 pl-10"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
+              <div className="flex flex-col sm:flex-row gap-2">
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger className="w-full sm:w-[160px] bg-secondary border-0">
+                    <SelectValue placeholder="Filter by status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">All Orders</SelectItem>
+                    <SelectItem value="PENDING">Pending</SelectItem>
+                    <SelectItem value="COMPLETED">Completed</SelectItem>
+                    <SelectItem value="CANCELLED">Cancelled</SelectItem>
+                  </SelectContent>
+                </Select>
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    placeholder="Search by ID, customer, or product..."
+                    className="w-full sm:w-80 bg-secondary border-0 pl-10"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
               </div>
             </div>
           </CardHeader>

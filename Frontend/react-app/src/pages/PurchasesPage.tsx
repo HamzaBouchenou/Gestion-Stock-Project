@@ -35,6 +35,7 @@ interface SummaryStat {
 
 export default function PurchasesPage() {
   const [searchTerm, setSearchTerm] = useState("")
+  const [statusFilter, setStatusFilter] = useState<string>("ALL")
   const [dialogOpen, setDialogOpen] = useState(false)
   const [purchases, setPurchases] = useState<Purchase[]>([])
   const [suppliers, setSuppliers] = useState<Supplier[]>([])
@@ -60,29 +61,40 @@ export default function PurchasesPage() {
   const loadData = async () => {
     try {
       setLoading(true)
+      console.log("Loading purchases data...")
       const [purchasesRes, suppliersRes, productsRes] = await Promise.all([
         getPurchases(),
         getSuppliers(),
         getProducts(),
       ])
+      console.log("Purchases loaded:", purchasesRes.data)
+      console.log("Suppliers loaded:", suppliersRes.data)
+      console.log("Products loaded:", productsRes.data)
       setPurchases(purchasesRes.data)
       setSuppliers(suppliersRes.data)
       setProducts(productsRes.data)
     } catch (error: any) {
       console.error("Error loading data:", error)
-      toast.error(error.response?.data?.message || "Failed to load data")
+      console.error("Error response:", error.response)
+      console.error("Error message:", error.message)
+      const errorMsg = error.response?.data?.message || error.message || "Failed to load data"
+      toast.error(errorMsg)
     } finally {
       setLoading(false)
     }
   }
 
-  // Filter purchases based on search term
-  const filteredPurchases = purchases.filter(
-    (purchase) =>
+  // Filter purchases based on search term and status
+  const filteredPurchases = purchases.filter((purchase) => {
+    const matchesSearch =
       purchase.id.toString().toLowerCase().includes(searchTerm.toLowerCase()) ||
       purchase.supplier?.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      purchase.product?.name.toLowerCase().includes(searchTerm.toLowerCase()),
-  )
+      purchase.product?.name.toLowerCase().includes(searchTerm.toLowerCase())
+    
+    const matchesStatus = statusFilter === "ALL" || purchase.status === statusFilter
+    
+    return matchesSearch && matchesStatus
+  })
 
   // Calculate statistics
   const calculateStats = (): SummaryStat[] => {
@@ -96,16 +108,19 @@ export default function PurchasesPage() {
       return purchaseDate.getMonth() === currentMonth && purchaseDate.getFullYear() === currentYear
     })
 
-    const totalPurchases = purchases.length
+    const completedPurchases = purchases.filter((p) => p.status === "COMPLETED")
+    const totalPurchases = completedPurchases.length
     const pendingOrders = purchases.filter((p) => p.status === "PENDING").length
-    const activeSuppliers = new Set(purchases.map((p) => p.supplier?.id).filter(Boolean)).size
-    const totalSpent = thisMonthPurchases.reduce((sum, p) => sum + Number(p.totalPrice || 0), 0)
+    const activeSuppliers = new Set(completedPurchases.map((p) => p.supplier?.id).filter(Boolean)).size
+    // Total spent only from COMPLETED purchases this month
+    const completedThisMonth = thisMonthPurchases.filter((p) => p.status === "COMPLETED")
+    const totalSpent = completedThisMonth.reduce((sum, p) => sum + Number(p.totalPrice || 0), 0)
 
     return [
       {
         title: "Total Purchases",
         value: totalPurchases.toString(),
-        subtitle: "All time",
+        subtitle: "Completed orders",
         icon: Package,
       },
       {
@@ -426,14 +441,27 @@ export default function PurchasesPage() {
               <CardTitle className="text-base font-medium">
                 Purchase Orders ({filteredPurchases.length})
               </CardTitle>
-              <div className="relative">
-                <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <Input
-                  placeholder="Search by ID, supplier, or product..."
-                  className="w-full sm:w-80 bg-secondary border-0 pl-10"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                />
+              <div className="flex flex-col sm:flex-row gap-2">
+                <Select value={statusFilter} onValueChange={setStatusFilter}>
+                  <SelectTrigger className="w-full sm:w-[160px] bg-secondary border-0">
+                    <SelectValue placeholder="Filter by status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">All Orders</SelectItem>
+                    <SelectItem value="PENDING">Pending</SelectItem>
+                    <SelectItem value="COMPLETED">Completed</SelectItem>
+                    <SelectItem value="CANCELLED">Cancelled</SelectItem>
+                  </SelectContent>
+                </Select>
+                <div className="relative">
+                  <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                  <Input
+                    placeholder="Search by ID, supplier, or product..."
+                    className="w-full sm:w-80 bg-secondary border-0 pl-10"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                  />
+                </div>
               </div>
             </div>
           </CardHeader>

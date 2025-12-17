@@ -39,7 +39,6 @@ public class TransactionServiceImpl implements TransactionService {
         if (transaction.getProduct() == null) {
             throw new RuntimeException("Une transaction doit être liée à un produit.");
         }
-        transaction.setCreatedAt(LocalDateTime.now());
         return toTransactionDTO(transactionRepository.save(transaction));
     }
 
@@ -54,9 +53,19 @@ public class TransactionServiceImpl implements TransactionService {
                 && existing.getStatus() == TransactionStatus.PENDING 
                 && transaction.getStatus() == TransactionStatus.COMPLETED;
         
+        // Check if this is a PURCHASE being approved (status changing from PENDING to COMPLETED)
+        boolean isPurchaseBeingApproved = existing.getType() == TransactionType.PURCHASE 
+                && existing.getStatus() == TransactionStatus.PENDING 
+                && transaction.getStatus() == TransactionStatus.COMPLETED;
+        
         // If sale is being approved, decrease stock
         if (isSaleBeingApproved && existing.getProduct() != null) {
             productService.decreaseStock(existing.getProduct().getId(), existing.getTotalProducts());
+        }
+        
+        // If purchase is being approved, increase stock
+        if (isPurchaseBeingApproved && existing.getProduct() != null) {
+            productService.increaseStock(existing.getProduct().getId(), existing.getTotalProducts());
         }
         
         // Mise à jour des champs (à adapter selon les champs que vous autorisez à modifier)
@@ -130,7 +139,7 @@ public class TransactionServiceImpl implements TransactionService {
     // --------------------------------------------------------------------------------------
     
 
-    // [10] createPurchase (Achat)
+    // [10] createPurchase (Achat) - Created with PENDING status by default
     @Override
     public TransactionDTO createPurchase(Long productId, Long supplierId, Integer quantity, double unitPrice, Long userId, String description) {
         // 1. Récupération des Entités
@@ -140,10 +149,10 @@ public class TransactionServiceImpl implements TransactionService {
         User user = userService.getUserById(userId)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé."));
 
-        // 2. Augmentation du Stock
-        productService.increaseStock(productId, quantity);
+        // 2. Note: Stock will be increased when the purchase is APPROVED, not at creation
+        // This allows for approval workflow
 
-        // 3. Création de l'Entité Transaction
+        // 3. Création de l'Entité Transaction with PENDING status
         BigDecimal total = BigDecimal.valueOf(unitPrice).multiply(BigDecimal.valueOf(quantity));
         
         Transaction transaction = Transaction.builder()
@@ -153,7 +162,7 @@ public class TransactionServiceImpl implements TransactionService {
                 .totalProducts(quantity)
                 .totalPrice(total)
                 .type(TransactionType.PURCHASE)
-                .status(TransactionStatus.COMPLETED)
+                .status(TransactionStatus.PENDING)  // Default to PENDING for approval workflow
                 .description(description)
                 .updateAt(LocalDateTime.now())
                 .build();
@@ -244,24 +253,11 @@ public class TransactionServiceImpl implements TransactionService {
         dto.setCreatedAt(t.getCreatedAt());
         dto.setUpdateAt(t.getUpdateAt());
 
-        
         dto.setProduct(entityMapper.toDTO(t.getProduct()));
         dto.setClient(entityMapper.toDTO(t.getClient()));
         dto.setSupplier(entityMapper.toDTO(t.getSupplier()));
         dto.setUser(entityMapper.toDTO(t.getUser()));
         
         return dto;
-    }
-
-    @Override
-    public TransactionDTO createPurchase(Long productId, Long supplierId, int quantity, double unitPrice) {
-        
-        throw new UnsupportedOperationException("Unimplemented method 'createPurchase'");
-    }
-
-    @Override
-    public TransactionDTO createSale(Long productId, Long clientId, int quantity, double unitPrice) {
-        
-        throw new UnsupportedOperationException("Unimplemented method 'createSale'");
     }
 }

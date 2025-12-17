@@ -31,8 +31,4 @@ public interface TransactionService {
     TransactionDTO createSale(Long productId, Long clientId, Integer quantity, double unitPrice, Long userId, String description);
     
     TransactionDTO createReturnToSupplier(Long productId, Long supplierId, Integer quantity, double unitPrice, Long userId, String description);
-
-    TransactionDTO createPurchase(Long productId, Long supplierId, int quantity, double unitPrice);
-
-    TransactionDTO createSale(Long productId, Long clientId, int quantity, double unitPrice);
 }
