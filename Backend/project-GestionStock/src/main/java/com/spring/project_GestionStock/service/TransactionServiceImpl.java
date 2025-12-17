@@ -49,6 +49,16 @@ public class TransactionServiceImpl implements TransactionService {
         Transaction existing = getTransactionEntityById(id)
                 .orElseThrow(() -> new RuntimeException("Transaction non trouvée."));
         
+        // Check if this is a SALE being approved (status changing from PENDING to COMPLETED)
+        boolean isSaleBeingApproved = existing.getType() == TransactionType.SALE 
+                && existing.getStatus() == TransactionStatus.PENDING 
+                && transaction.getStatus() == TransactionStatus.COMPLETED;
+        
+        // If sale is being approved, decrease stock
+        if (isSaleBeingApproved && existing.getProduct() != null) {
+            productService.decreaseStock(existing.getProduct().getId(), existing.getTotalProducts());
+        }
+        
         // Mise à jour des champs (à adapter selon les champs que vous autorisez à modifier)
         existing.setTotalProducts(transaction.getTotalProducts());
         existing.setTotalPrice(transaction.getTotalPrice());
@@ -152,7 +162,7 @@ public class TransactionServiceImpl implements TransactionService {
         return toTransactionDTO(transactionRepository.save(transaction));
     }
 
-    // [11] createSale (Vente)
+    // [11] createSale (Vente) - Created with PENDING status by default
     @Override
     public TransactionDTO createSale(Long productId, Long clientId, Integer quantity, double unitPrice, Long userId, String description) {
         // 1. Récupération des Entités
@@ -162,10 +172,10 @@ public class TransactionServiceImpl implements TransactionService {
         User user = userService.getUserById(userId)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé."));
 
-        // 2. Vérification et Décrémentation du Stock
-        productService.decreaseStock(productId, quantity); 
+        // 2. Note: Stock will be decreased when the sale is APPROVED, not at creation
+        // This allows for approval workflow
 
-        // 3. Création de l'Entité Transaction
+        // 3. Création de l'Entité Transaction with PENDING status
         BigDecimal total = BigDecimal.valueOf(unitPrice).multiply(BigDecimal.valueOf(quantity));
         
         Transaction transaction = Transaction.builder()
@@ -175,7 +185,7 @@ public class TransactionServiceImpl implements TransactionService {
                 .totalProducts(quantity)
                 .totalPrice(total)
                 .type(TransactionType.SALE)
-                .status(TransactionStatus.COMPLETED)
+                .status(TransactionStatus.PENDING)  // Default to PENDING for approval workflow
                 .description(description)
                 .updateAt(LocalDateTime.now())
                 .build();

@@ -15,6 +15,8 @@ import PurchasesPage from "./pages/PurchasesPage";
 import SalesPage from "./pages/SalesPages";
 import ManagersPage from "./pages/ManagersPage";
 import RequireRole from "./lib/RequireRole";
+import ClientsPage from "./pages/ClientsPage";
+import SuppliersPage from "./pages/SuppliersPage";
 
 const App = () => {
   return (
@@ -58,6 +60,8 @@ const App = () => {
           <Route path="/categories/edit/:id" element={<CategoryForm />} />
           <Route path="/purchases" element={<PurchasesPage />} />
           <Route path="/sales" element={<SalesPage />} />
+          <Route path="/clients" element={<RequireRole role="ADMIN"><ClientsPage /></RequireRole>} />
+          <Route path="/suppliers" element={<RequireRole role="ADMIN"><SuppliersPage /></RequireRole>} />
           <Route path="/managers" element={<RequireRole role="ADMIN"><ManagersPage /></RequireRole>} />
 
         </Route>
