@@ -34,12 +34,13 @@ export function AuthForm() {
       // Response should contain: { token: string, role: string }
       localStorage.setItem("token", response.token)
       localStorage.setItem("role", response.role)
+      localStorage.setItem("username",response.username)
 
       // Redirect user based on role (optional)
       navigate("/dashboard")
     } catch (err: any) {
       console.error(err)
-      setError(err.response?.data?.message || "Login failed")
+      setError(err.response?.data?.message)
     } finally {
       setIsLoading(false)
     }
@@ -149,6 +150,12 @@ export function AuthForm() {
               )}
             </Button>
           </form>
+          <p className="mt-8 text-center text-sm text-neutral-400">
+            You are a new manager?{" "}
+            <button type="button" onClick={() => navigate("/register")} className="text-primary font-medium hover:underline">
+              Create account
+            </button>
+          </p>
         </div>
       </div>
 

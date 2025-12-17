@@ -127,7 +127,7 @@ public class TransactionServiceImpl implements TransactionService {
         Product product = productService.getProductByIdEntity(productId);
         Supplier supplier = supplierService.getSupplierEntityById(supplierId)
                 .orElseThrow(() -> new RuntimeException("Fournisseur introuvable."));
-        User user = userService.getUserEntityById(userId)
+        User user = userService.getUserById(userId)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé."));
 
         // 2. Augmentation du Stock
@@ -159,7 +159,7 @@ public class TransactionServiceImpl implements TransactionService {
         Product product = productService.getProductByIdEntity(productId);
         Client client = clientService.getClientEntityById(clientId)
                 .orElseThrow(() -> new RuntimeException("Client introuvable."));
-        User user = userService.getUserEntityById(userId)
+        User user = userService.getUserById(userId)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé."));
 
         // 2. Vérification et Décrémentation du Stock
@@ -191,7 +191,7 @@ public class TransactionServiceImpl implements TransactionService {
         Product product = productService.getProductByIdEntity(productId);
         Supplier supplier = supplierService.getSupplierEntityById(supplierId)
                 .orElseThrow(() -> new RuntimeException("Fournisseur introuvable."));
-        User user = userService.getUserEntityById(userId)
+        User user = userService.getUserById(userId)
                 .orElseThrow(() -> new RuntimeException("Utilisateur non trouvé."));
 
         // 2. Décrémentation du Stock (le produit quitte l'entrepôt)

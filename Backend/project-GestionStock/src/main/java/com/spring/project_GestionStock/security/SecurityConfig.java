@@ -41,9 +41,9 @@ public class SecurityConfig {
                                 "/swagger-ui/**","/swagger-resources/**",
                                 "/v3/api-docs/**",
                                 "/v3/api-docs.yaml").permitAll()
-                        .anyRequest().permitAll()
-                );
-                //.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+                        .anyRequest().authenticated()
+                )
+                .addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
 
         return http.build();
     }

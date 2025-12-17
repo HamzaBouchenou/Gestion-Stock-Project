@@ -82,9 +82,9 @@ export default function ProductList() {
       {/* HEADER */}
       <div className="flex justify-between items-center mb-6">
         <div>
-          <h2 className="text-2xl font-semibold">📦 Produits</h2>
+          <h2 className="text-2xl font-semibold">📦 Products</h2>
           <p className="text-sm text-gray-400">
-            Gestion complète du stock
+            Full Management of Products
           </p>
         </div>
 
@@ -92,7 +92,7 @@ export default function ProductList() {
           to="/products/new"
           className="px-5 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-sm"
         >
-          + Nouveau produit
+          + New product
         </Link>
       </div>
 
@@ -107,7 +107,7 @@ export default function ProductList() {
           <input
             value={keyword}
             onChange={(e) => setKeyword(e.target.value)}
-            placeholder="Rechercher un produit..."
+            placeholder="Search for a product..."
             className="bg-[#111827] border border-gray-700 pl-9 pr-4 py-2 rounded-lg w-72 outline-none focus:border-blue-500"
           />
         </div>
@@ -129,7 +129,7 @@ export default function ProductList() {
             }
             className="bg-[#111827] border border-gray-700 pl-9 pr-4 py-2 rounded-lg outline-none focus:border-blue-500"
           >
-            <option value="all">Toutes catégories</option>
+            <option value="all">All categories</option>
             {categories.map((c) => (
               <option key={c.id} value={c.id}>
                 {c.name}
@@ -206,7 +206,7 @@ export default function ProductList() {
       {/* EMPTY */}
       {products.length === 0 && (
         <div className="text-center text-gray-400 mt-20">
-          Aucun produit trouvé
+          No Product Found
         </div>
       )}
 
@@ -221,15 +221,15 @@ export default function ProductList() {
             </div>
 
             <h3 className="text-lg font-semibold text-center mb-2">
-              Supprimer le produit ?
+              Delete the Product ?
             </h3>
 
             <p className="text-sm text-gray-400 text-center mb-6">
-              Voulez-vous vraiment supprimer{" "}
+              Do you really want to delete{" "}
               <span className="text-white font-semibold">
                 {productToDelete.name}
               </span>{" "}
-              ? Cette action est irréversible.
+              ? this can't be undone.
             </p>
 
             <div className="flex justify-end gap-3">
@@ -237,7 +237,7 @@ export default function ProductList() {
                 onClick={() => setProductToDelete(null)}
                 className="px-4 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 text-sm"
               >
-                Annuler
+                Cancel
               </button>
 
               <button
