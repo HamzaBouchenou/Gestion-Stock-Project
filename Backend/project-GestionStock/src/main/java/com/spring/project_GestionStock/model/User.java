@@ -1,9 +1,11 @@
 package com.spring.project_GestionStock.model;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 import com.spring.project_GestionStock.enums.UserRole;
 
+import com.spring.project_GestionStock.enums.UserStatus;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -39,6 +41,13 @@ public class User {
 
     @Enumerated(EnumType.STRING)
     private UserRole role;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private UserStatus status;
+
+    @Column(nullable = false)
+    private LocalDateTime createdAt = LocalDateTime.now();
 
     @OneToMany(mappedBy = "user")
     private List <Transaction> transactions;

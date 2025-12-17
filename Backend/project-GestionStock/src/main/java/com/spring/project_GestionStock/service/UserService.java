@@ -1,6 +1,8 @@
 package com.spring.project_GestionStock.service;
 
 import com.spring.project_GestionStock.dto.UserDTO;
+import com.spring.project_GestionStock.enums.UserRole;
+import com.spring.project_GestionStock.enums.UserStatus;
 import com.spring.project_GestionStock.model.User;
 
 import java.util.List;
@@ -8,16 +10,14 @@ import java.util.Optional;
 
 public interface UserService {
 
-    UserDTO createUser(User user);
+    UserDTO approveManager(Long id);
 
-    UserDTO updateUser(Long id, User user);
+    UserDTO rejectManager(Long id) ;
 
-    void deleteUser(Long id);
+    Optional<User> getUserById(Long id);
 
-    UserDTO getUserById(Long id);
+    List<UserDTO> getAllManagers();// pour Transaction
+    List<UserDTO> getManagersByStatus(UserStatus status);
 
-    List<UserDTO> getAllUsers();
-
-    Optional<User> getUserEntityById(Long id); // pour Transaction
 
 }

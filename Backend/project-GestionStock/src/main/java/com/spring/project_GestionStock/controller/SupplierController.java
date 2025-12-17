@@ -2,6 +2,7 @@ package com.spring.project_GestionStock.controller;
 
 import java.util.List;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.spring.project_GestionStock.dto.SupplierDTO;
@@ -47,6 +48,7 @@ public class SupplierController {
     }
 
     // ----------- GET ALL -----------
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping
     public List<SupplierDTO> getAllSuppliers() {
         return supplierService.getAllSuppliers(); // déjà List<SupplierDTO>

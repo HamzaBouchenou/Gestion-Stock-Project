@@ -88,7 +88,7 @@ export default function ProductForm() {
         {/* BREADCRUMB */}
         <div className="flex items-center gap-2 text-sm text-gray-400">
           <Link to="/products" className="hover:text-white flex items-center gap-1">
-            <ArrowLeft size={14} /> Produits
+            <ArrowLeft size={14} /> Products
           </Link>
           <span>/</span>
           <span className="text-white">
@@ -103,7 +103,7 @@ export default function ProductForm() {
               {id ? "Modifier le produit" : "Nouveau produit"}
             </h1>
             <p className="text-sm text-gray-400">
-              Informations générales et stock
+              General Infos & Stock
             </p>
           </div>
         </div>
@@ -115,7 +115,7 @@ export default function ProductForm() {
             {/* SECTION 1 */}
             <div>
               <h3 className="text-sm font-semibold text-gray-300 mb-4">
-                Informations produit
+                Product Infos
               </h3>
 
               <div className="grid md:grid-cols-2 gap-4">
@@ -140,7 +140,7 @@ export default function ProductForm() {
             {/* SECTION 2 */}
             <div>
               <h3 className="text-sm font-semibold text-gray-300 mb-4">
-                Prix & Stock
+                Price & Stock
               </h3>
 
               <div className="grid md:grid-cols-2 gap-4">
@@ -207,7 +207,7 @@ export default function ProductForm() {
                 onClick={() => navigate("/products")}
                 className="px-4 py-2 rounded-lg bg-gray-700 hover:bg-gray-600"
               >
-                Annuler
+                Cancel
               </button>
 
               <button
@@ -215,7 +215,7 @@ export default function ProductForm() {
                 className="px-6 py-2 rounded-lg bg-blue-600 hover:bg-blue-700 flex items-center gap-2"
               >
                 {saving ? <Loader2 className="animate-spin" size={16} /> : <Save size={16} />}
-                Enregistrer
+                Save
               </button>
             </div>
 

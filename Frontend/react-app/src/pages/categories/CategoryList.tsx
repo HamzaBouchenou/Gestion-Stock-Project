@@ -42,7 +42,7 @@ export default function CategoryList() {
         <div>
           <h2 className="text-2xl font-semibold">📂 Catégories</h2>
           <p className="text-sm text-gray-400">
-            Gestion des catégories de produits
+            Management of categories
           </p>
         </div>
 
@@ -50,7 +50,7 @@ export default function CategoryList() {
           to="/categories/new"
           className="px-5 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-sm"
         >
-          + Nouvelle catégorie
+          + New categorie
         </Link>
       </div>
 
@@ -59,7 +59,7 @@ export default function CategoryList() {
         <table className="w-full text-sm">
           <thead className="bg-[#0B0F14] border-b border-gray-800">
             <tr className="text-left text-gray-400">
-              <th className="p-4">Nom</th>
+              <th className="p-4">Name</th>
               <th className="p-4">Description</th>
               <th className="p-4 text-right">Actions</th>
             </tr>
@@ -72,7 +72,7 @@ export default function CategoryList() {
                   colSpan={3}
                   className="p-6 text-center text-gray-400"
                 >
-                  Aucune catégorie trouvée
+                  No categorie found
                 </td>
               </tr>
             )}
@@ -119,16 +119,16 @@ export default function CategoryList() {
                 <AlertTriangle className="text-red-400" />
               </div>
               <h3 className="text-lg font-semibold">
-                Supprimer catégorie
+                Delete catégorie
               </h3>
             </div>
 
             <p className="text-sm text-gray-400 mb-6">
-              Êtes-vous sûr de vouloir supprimer la catégorie{" "}
+              Are you sure you want to delete the category{" "}
               <span className="text-white font-medium">
                 {deleteTarget.name}
               </span>
-              ? Cette action est irréversible.
+              ? this can't be undone.
             </p>
 
             <div className="flex justify-end gap-3">

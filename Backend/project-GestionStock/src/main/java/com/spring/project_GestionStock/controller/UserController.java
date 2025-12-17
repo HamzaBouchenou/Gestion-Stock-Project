@@ -1,7 +1,11 @@
 package com.spring.project_GestionStock.controller;
 
 import java.util.List;
+import java.util.Optional;
 
+import com.spring.project_GestionStock.enums.UserStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.spring.project_GestionStock.dto.UserDTO;
@@ -20,47 +24,33 @@ public class UserController {
     }
 
     // ----------- CREATE -----------
-    @PostMapping
-    public UserDTO createUser(@RequestBody UserDTO dto) {
-        User user = mapToEntity(dto);              
-        return userService.createUser(user);       
+    @GetMapping
+    public List<UserDTO> getAllManagers() {
+        return userService.getAllManagers();
     }
 
     // ----------- UPDATE -----------
-    @PutMapping("/{id}")
-    public UserDTO updateUser(@PathVariable Long id, @RequestBody UserDTO dto) {
-        User user = mapToEntity(dto);              
-        return userService.updateUser(id, user);   
+    // ADMIN dashboard (approvals page)
+    @PreAuthorize("hasRole('ADMIN')")
+    @GetMapping("/managers")
+    public List<UserDTO> getManagersByStatus(@RequestParam UserStatus status) {
+        return userService.getManagersByStatus(status);
     }
 
     // ----------- DELETE -----------
-    @DeleteMapping("/{id}")
-    public String deleteUser(@PathVariable Long id) {
-        userService.deleteUser(id);
-        return "User deleted successfully";
+    @PutMapping("/managers/{id}/approve")
+    public UserDTO approveManager(@PathVariable Long id) {
+        return userService.approveManager(id);
     }
 
-    // ----------- GET BY ID -----------
-    @GetMapping("/{id}")
-    public UserDTO getUserById(@PathVariable Long id) {
-        return userService.getUserById(id);       
+    @PutMapping("/managers/{id}/reject")
+    public UserDTO rejectManager(@PathVariable Long id) {
+        return userService.rejectManager(id);
     }
-
     // ----------- GET ALL -----------
-    @GetMapping
-    public List<UserDTO> getAllUsers() {
-        return userService.getAllUsers();         
+    @GetMapping("/{id}")
+    public Optional<User> getUserById(@PathVariable Long id) {
+        return userService.getUserById(id);
     }
-
     // ----------- MAPPERS -----------
-    private User mapToEntity(UserDTO dto) {
-        if (dto == null) return null;
-
-        User user = new User();
-        user.setId(dto.getId());
-        user.setUsername(dto.getUsername());
-        user.setEmail(dto.getEmail());
-        user.setRole(dto.getRole());
-        return user;
-    }
 }

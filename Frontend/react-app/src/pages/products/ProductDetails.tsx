@@ -102,7 +102,7 @@ export default function ProductDetails() {
           <div>
             <h1 className="text-2xl font-semibold">{product.name}</h1>
             <p className="text-sm text-gray-400">
-              Informations complètes du produit
+              General Infos of the product
             </p>
           </div>
 
@@ -110,7 +110,7 @@ export default function ProductDetails() {
             onClick={() => navigate(`/products/edit/${product.id}`)}
             className="px-4 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-sm"
           >
-             Modifier
+             Update
           </button>
         </div>
 
@@ -165,7 +165,7 @@ export default function ProductDetails() {
           {/* STOCK ACTIONS */}
           <div className="mt-8 border-t border-gray-800 pt-6">
             <h3 className="text-sm font-semibold text-gray-300 mb-4">
-              Gestion du stock
+              Stock Management
             </h3>
 
             <div className="flex flex-wrap items-center gap-4">
@@ -187,7 +187,7 @@ export default function ProductDetails() {
                 ) : (
                   <Plus size={16} />
                 )}
-                Ajouter
+                Add
               </button>
 
               <button
@@ -200,7 +200,7 @@ export default function ProductDetails() {
                 ) : (
                   <Minus size={16} />
                 )}
-                Retirer
+                Decrease
               </button>
             </div>
           </div>

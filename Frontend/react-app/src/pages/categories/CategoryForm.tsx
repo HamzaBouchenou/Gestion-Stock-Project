@@ -44,12 +44,12 @@ export default function CategoryForm() {
         <div className="flex items-center justify-between mb-6">
           <div>
             <h2 className="text-2xl font-semibold">
-              {id ? "✏️ Modifier la catégorie" : "➕ Nouvelle catégorie"}
+              {id ? "✏️ Modifiy the category" : "➕ Nouvelle catégorie"}
             </h2>
             <p className="text-sm text-gray-400 mt-1">
               {id
-                ? "Mettre à jour les informations de la catégorie"
-                : "Créer une nouvelle catégorie de produits"}
+                ? "Update infos of the category"
+                : "Create new category of products"}
             </p>
           </div>
 
@@ -58,7 +58,7 @@ export default function CategoryForm() {
             className="flex items-center gap-2 text-sm text-gray-400 hover:text-white"
           >
             <ArrowLeft size={16} />
-            Retour
+            Back
           </Link>
         </div>
 
@@ -68,7 +68,7 @@ export default function CategoryForm() {
             {/* NAME */}
             <div>
               <label className="block text-sm font-medium mb-2">
-                Nom de la catégorie
+                category's Name
               </label>
               <input
                 required
@@ -76,7 +76,7 @@ export default function CategoryForm() {
                 onChange={(e) =>
                   setCat({ ...cat, name: e.target.value })
                 }
-                placeholder="Ex: Électronique"
+                placeholder="Ex: Électronics"
                 className="w-full bg-[#0B0F14] border border-gray-700 rounded-lg px-4 py-2.5
                            focus:border-blue-500 outline-none"
               />
@@ -92,7 +92,7 @@ export default function CategoryForm() {
                 onChange={(e) =>
                   setCat({ ...cat, description: e.target.value })
                 }
-                placeholder="Décrivez la catégorie..."
+                placeholder="Describe the categorie..."
                 className="w-full bg-[#0B0F14] border border-gray-700 rounded-lg px-4 py-2.5
                            h-32 resize-none focus:border-blue-500 outline-none"
               />
@@ -104,7 +104,7 @@ export default function CategoryForm() {
                 to="/categories"
                 className="px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-sm"
               >
-                Annuler
+                Cancel
               </Link>
 
               <button
@@ -114,7 +114,7 @@ export default function CategoryForm() {
                            bg-blue-600 hover:bg-blue-700 text-sm font-medium"
               >
                 <Save size={16} />
-                {loading ? "Enregistrement..." : "Enregistrer"}
+                {loading ? "Saving..." : "Save"}
               </button>
             </div>
           </form>

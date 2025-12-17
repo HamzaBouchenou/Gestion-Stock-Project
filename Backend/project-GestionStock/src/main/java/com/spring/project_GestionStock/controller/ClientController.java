@@ -2,6 +2,7 @@ package com.spring.project_GestionStock.controller;
 
 import java.util.List;
 
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import com.spring.project_GestionStock.dto.ClientDTO;
@@ -41,6 +42,7 @@ public class ClientController {
     }
 
     // ----------- GET BY ID -----------
+    @PreAuthorize("hasRole('ADMIN')")
     @GetMapping("/{id}")
     public ClientDTO getClientById(@PathVariable Long id) {
         return clientService.getClientById(id); // déjà DTO

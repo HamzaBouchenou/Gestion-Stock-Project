@@ -1,6 +1,8 @@
 package com.spring.project_GestionStock.service;
 
 import com.spring.project_GestionStock.dto.UserDTO;
+import com.spring.project_GestionStock.enums.UserRole;
+import com.spring.project_GestionStock.enums.UserStatus;
 import com.spring.project_GestionStock.model.User;
 import com.spring.project_GestionStock.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -18,7 +20,6 @@ public class UserServiceImpl implements UserService {
         this.userRepository = userRepository;
     }
 
-    // --- Convertir User Entity en UserDTO ---
     private UserDTO toDTO(User user) {
         if (user == null) return null;
 
@@ -27,57 +28,50 @@ public class UserServiceImpl implements UserService {
         dto.setUsername(user.getUsername());
         dto.setEmail(user.getEmail());
         dto.setRole(user.getRole());
+        dto.setStatus(user.getStatus());
+        dto.setCreatedAt(user.getCreatedAt());
         dto.setTransactions(null); // pour éviter boucle infinie
         return dto;
     }
 
-    // --- Create User ---
+    // ADMIN approves manager
     @Override
-    public UserDTO createUser(User user) {
+    public UserDTO approveManager(Long id) {
+        User user = getUserById(id).orElseThrow(
+                () -> new RuntimeException("Utilisateur non trouvé avec id: " + id)
+        );
+        user.setStatus(UserStatus.APPROVED);
         return toDTO(userRepository.save(user));
     }
 
-    // --- Update User ---
+    // ADMIN rejects manager
     @Override
-    public UserDTO updateUser(Long id, User user) {
-        User existing = getUserEntityById(id).orElseThrow(
+    public UserDTO rejectManager(Long id) {
+        User user = getUserById(id).orElseThrow(
                 () -> new RuntimeException("Utilisateur non trouvé avec id: " + id)
         );
-
-        existing.setUsername(user.getUsername());
-        existing.setEmail(user.getEmail());
-        existing.setPassword(user.getPassword());
-        existing.setRole(user.getRole());
-
-        return toDTO(userRepository.save(existing));
+        user.setStatus(UserStatus.REJECTED);
+        return toDTO(userRepository.save(user));
     }
 
-    // --- Delete User ---
+    // Get all managers
     @Override
-    public void deleteUser(Long id) {
-        userRepository.deleteById(id);
-    }
-
-    // --- Get User by ID ---
-    @Override
-    public UserDTO getUserById(Long id) {
-        return toDTO(getUserEntityById(id).orElseThrow(
-                () -> new RuntimeException("Utilisateur non trouvé avec id: " + id)
-        ));
-    }
-
-    // --- Get all Users ---
-    @Override
-    public List<UserDTO> getAllUsers() {
-        return userRepository.findAll()
+    public List<UserDTO> getAllManagers() {
+        return userRepository.findByRole(UserRole.MANAGER)
                 .stream()
                 .map(this::toDTO)
-                .collect(Collectors.toList());
+                .toList();
+    }
+    @Override
+    public List<UserDTO> getManagersByStatus(UserStatus status) {
+        return userRepository.findByRoleAndStatus(UserRole.MANAGER,status)
+                .stream()
+                .map(this::toDTO)
+                .toList();
     }
 
-    // --- Get User Entity by ID (interne) ---
     @Override
-    public Optional<User> getUserEntityById(Long id) {
+    public Optional<User> getUserById(Long id) {
         return userRepository.findById(id);
     }
 }
