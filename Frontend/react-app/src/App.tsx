@@ -17,6 +17,8 @@ import ManagersPage from "./pages/ManagersPage";
 import RequireRole from "./lib/RequireRole";
 import ClientsPage from "./pages/ClientsPage";
 import SuppliersPage from "./pages/SuppliersPage";
+import ProfilePage from "./pages/ProfilePage";
+import ForgotPasswordPage from "./pages/ForgotPasswordPage";
 
 const App = () => {
   return (
@@ -38,6 +40,7 @@ const App = () => {
         {/* Public routes */}
         <Route element={<AuthLayout />}>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/forgot-password" element={<ForgotPasswordPage />} />
           <Route path="/" element={<Navigate to="/login" />} />
           <Route path="/register" element={<RegisterPage />} />
         </Route>
@@ -63,6 +66,7 @@ const App = () => {
           <Route path="/clients" element={<RequireRole role="ADMIN"><ClientsPage /></RequireRole>} />
           <Route path="/suppliers" element={<RequireRole role="ADMIN"><SuppliersPage /></RequireRole>} />
           <Route path="/managers" element={<RequireRole role="ADMIN"><ManagersPage /></RequireRole>} />
+          <Route path="/profile" element={<ProfilePage />} />
 
         </Route>
       </Routes>

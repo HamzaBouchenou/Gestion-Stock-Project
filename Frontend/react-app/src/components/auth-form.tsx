@@ -95,7 +95,11 @@ export function AuthForm() {
                 <Label htmlFor="password" className="text-sm text-neutral-300">
                   Password
                 </Label>
-                <button type="button" className="text-sm text-primary hover:text-primary/80 transition-colors">
+                <button
+                  type="button"
+                  onClick={() => navigate("/forgot-password")}
+                  className="text-sm text-primary hover:text-primary/80 transition-colors"
+                >
                   Forgot password?
                 </button>
               </div>

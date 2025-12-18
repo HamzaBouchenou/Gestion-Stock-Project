@@ -1,6 +1,7 @@
 package com.spring.project_GestionStock.service;
 
 import com.spring.project_GestionStock.dto.UserDTO;
+import com.spring.project_GestionStock.dto.auth.UpdateProfileRequest;
 import com.spring.project_GestionStock.enums.UserRole;
 import com.spring.project_GestionStock.enums.UserStatus;
 import com.spring.project_GestionStock.model.User;
@@ -18,6 +19,8 @@ public interface UserService {
 
     List<UserDTO> getAllManagers();// pour Transaction
     List<UserDTO> getManagersByStatus(UserStatus status);
+
+    UserDTO updateProfile(Long id, UpdateProfileRequest request);
 
 
 }

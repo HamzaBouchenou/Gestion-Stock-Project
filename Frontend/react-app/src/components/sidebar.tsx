@@ -136,7 +136,10 @@ export default function Sidebar() {
               side="top"
               className="w-56 mb-2 bg-card border border-border text-card-foreground"
             >
-              <DropdownMenuItem className="cursor-pointer focus:bg-secondary">
+              <DropdownMenuItem
+                className="cursor-pointer focus:bg-secondary"
+                onClick={() => navigate("/profile")}
+              >
                 <User className="mr-2 h-4 w-4" />
                 <span>Profile</span>
               </DropdownMenuItem>
