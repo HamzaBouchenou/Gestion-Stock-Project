@@ -2,6 +2,7 @@ package com.spring.project_GestionStock.controller;
 
 
 import com.spring.project_GestionStock.dto.auth.AuthResponse;
+import com.spring.project_GestionStock.dto.auth.ForgotPasswordRequest;
 import com.spring.project_GestionStock.dto.auth.LoginRequest;
 import com.spring.project_GestionStock.dto.auth.RegisterRequest;
 import com.spring.project_GestionStock.enums.UserRole;
@@ -112,6 +113,23 @@ public class AuthController {
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                     .body(Map.of("message", "Provided login credentials are incorrect"));
         }
+    }
+
+    // ================= Forgot password (simple reset by email) =================
+    @PostMapping("/forgot-password")
+    public ResponseEntity<?> forgotPassword(@RequestBody ForgotPasswordRequest request) {
+        return userRepository.findByEmail(request.getEmail())
+                .map(user -> {
+                    if (request.getNewPassword() == null || request.getNewPassword().isBlank()) {
+                        return ResponseEntity.badRequest()
+                                .body(Map.of("message", "New password must not be empty"));
+                    }
+                    user.setPassword(passwordEncoder.encode(request.getNewPassword()));
+                    userRepository.save(user);
+                    return ResponseEntity.ok(Map.of("message", "Password updated successfully"));
+                })
+                .orElseGet(() -> ResponseEntity.status(HttpStatus.NOT_FOUND)
+                        .body(Map.of("message", "No user found with this email")));
     }
 
 }

@@ -6,7 +6,11 @@ import {
   Category,
 } from "../../api/categoryService"
 import { useNavigate, useParams, Link } from "react-router-dom"
-import { ArrowLeft, Save } from "lucide-react"
+import { ArrowLeft, Save, Folder } from "lucide-react"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 
 export default function CategoryForm() {
   const { id } = useParams<{ id: string }>()
@@ -37,89 +41,101 @@ export default function CategoryForm() {
     }
   }
 
+  const isEdit = Boolean(id)
+
   return (
-    <div className="min-h-screen bg-background text-white lg:pl-64">
-      <div className="p-6 max-w-2xl">
-        {/* HEADER */}
-        <div className="flex items-center justify-between mb-6">
-          <div>
-            <h2 className="text-2xl font-semibold">
-              {id ? "✏️ Modifiy the category" : "➕ Nouvelle catégorie"}
-            </h2>
-            <p className="text-sm text-gray-400 mt-1">
-              {id
-                ? "Update infos of the category"
-                : "Create new category of products"}
-            </p>
+    <div className="min-h-screen bg-background">
+      <main className="p-4 lg:p-6 max-w-3xl mx-auto space-y-6">
+        {/* Header / Breadcrumb */}
+        <div className="flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="h-11 w-11 rounded-xl bg-primary/15 flex items-center justify-center">
+              <Folder className="h-5 w-5 text-primary" />
+            </div>
+            <div>
+              <h1 className="text-2xl font-bold text-foreground">
+                {isEdit ? "Edit Category" : "New Category"}
+              </h1>
+              <p className="text-sm text-muted-foreground">
+                {isEdit
+                  ? "Update the details of this category."
+                  : "Create a category to group similar products."}
+              </p>
+            </div>
           </div>
 
-          <Link
-            to="/categories"
-            className="flex items-center gap-2 text-sm text-gray-400 hover:text-white"
-          >
-            <ArrowLeft size={16} />
-            Back
+          <Link to="/categories" className="hidden sm:inline-flex">
+            <Button variant="outline" size="sm" className="gap-2">
+              <ArrowLeft className="h-4 w-4" />
+              Back
+            </Button>
           </Link>
         </div>
 
-        {/* FORM CARD */}
-        <div className="bg-[#111827] border border-gray-800 rounded-2xl shadow-xl p-6">
-          <form onSubmit={handleSubmit} className="space-y-6">
-            {/* NAME */}
-            <div>
-              <label className="block text-sm font-medium mb-2">
-                category's Name
-              </label>
-              <input
-                required
-                value={cat.name}
-                onChange={(e) =>
-                  setCat({ ...cat, name: e.target.value })
-                }
-                placeholder="Ex: Électronics"
-                className="w-full bg-[#0B0F14] border border-gray-700 rounded-lg px-4 py-2.5
-                           focus:border-blue-500 outline-none"
-              />
-            </div>
+        {/* Form Card */}
+        <Card className="bg-card border-border">
+          <CardHeader>
+            <CardTitle className="text-base">
+              {isEdit ? "Category details" : "Category information"}
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <form onSubmit={handleSubmit} className="space-y-6">
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground">
+                  Category name <span className="text-destructive">*</span>
+                </label>
+                <Input
+                  required
+                  value={cat.name}
+                  onChange={(e) => setCat({ ...cat, name: e.target.value })}
+                  placeholder="e.g. Electronics"
+                />
+              </div>
 
-            {/* DESCRIPTION */}
-            <div>
-              <label className="block text-sm font-medium mb-2">
-                Description
-              </label>
-              <textarea
-                value={cat.description}
-                onChange={(e) =>
-                  setCat({ ...cat, description: e.target.value })
-                }
-                placeholder="Describe the categorie..."
-                className="w-full bg-[#0B0F14] border border-gray-700 rounded-lg px-4 py-2.5
-                           h-32 resize-none focus:border-blue-500 outline-none"
-              />
-            </div>
+              <div className="space-y-2">
+                <label className="text-sm font-medium text-foreground">
+                  Description
+                </label>
+                <Textarea
+                  value={cat.description}
+                  onChange={(e) => setCat({ ...cat, description: e.target.value })}
+                  placeholder="Describe what types of products belong to this category."
+                  rows={4}
+                />
+              </div>
 
-            {/* ACTIONS */}
-            <div className="flex justify-end gap-3 pt-4 border-t border-gray-800">
-              <Link
-                to="/categories"
-                className="px-4 py-2 rounded-lg bg-gray-800 hover:bg-gray-700 text-sm"
-              >
-                Cancel
-              </Link>
+              <div className="flex justify-end gap-3 pt-4 border-t border-border">
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => navigate("/categories")}
+                  disabled={loading}
+                >
+                  Cancel
+                </Button>
+                <Button type="submit" disabled={loading} className="gap-2">
+                  <Save className="h-4 w-4" />
+                  {loading ? "Saving..." : "Save"}
+                </Button>
+              </div>
+            </form>
+          </CardContent>
+        </Card>
 
-              <button
-                type="submit"
-                disabled={loading}
-                className="flex items-center gap-2 px-5 py-2 rounded-lg
-                           bg-blue-600 hover:bg-blue-700 text-sm font-medium"
-              >
-                <Save size={16} />
-                {loading ? "Saving..." : "Save"}
-              </button>
-            </div>
-          </form>
+        {/* Mobile back button */}
+        <div className="sm:hidden">
+          <Button
+            variant="ghost"
+            size="sm"
+            className="gap-2 px-0"
+            onClick={() => navigate("/categories")}
+          >
+            <ArrowLeft className="h-4 w-4" />
+            Back to categories
+          </Button>
         </div>
-      </div>
+      </main>
     </div>
   )
 }

@@ -15,6 +15,12 @@ export const register = async (data: {
   const res = await api.post("/auth/register", data);
   return res.data;
 };
+
+export const forgotPassword = async (data: { email: string; newPassword: string }) => {
+  const res = await api.post("/auth/forgot-password", data);
+  return res.data;
+};
+
 export const clearAuth = () => {
   localStorage.removeItem("token");
   localStorage.removeItem("role");

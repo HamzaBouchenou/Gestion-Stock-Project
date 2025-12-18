@@ -1,12 +1,16 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState } from "react"
+import { Link } from "react-router-dom"
 import {
   getProducts,
   deleteProduct,
   searchProducts,
   Product,
-} from "../../api/productService";
-import { getCategories, Category } from "../../api/categoryService";
-import { Link } from "react-router-dom";
+} from "../../api/productService"
+import { getCategories, Category } from "../../api/categoryService"
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Badge } from "@/components/ui/badge"
 import {
   Eye,
   Pencil,
@@ -14,256 +18,284 @@ import {
   AlertTriangle,
   Search,
   Filter,
-} from "lucide-react";
+  Package,
+  Boxes,
+} from "lucide-react"
 
 export default function ProductList() {
-  const [products, setProducts] = useState<Product[]>([]);
-  const [allProducts, setAllProducts] = useState<Product[]>([]);
-  const [categories, setCategories] = useState<Category[]>([]);
-  const [keyword, setKeyword] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<number | "all">(
-    "all"
-  );
+  const [products, setProducts] = useState<Product[]>([])
+  const [allProducts, setAllProducts] = useState<Product[]>([])
+  const [categories, setCategories] = useState<Category[]>([])
+  const [keyword, setKeyword] = useState("")
+  const [selectedCategory, setSelectedCategory] = useState<number | "all">("all")
 
   // DELETE MODAL STATE
-  const [productToDelete, setProductToDelete] = useState<Product | null>(null);
-  const [deleting, setDeleting] = useState(false);
+  const [productToDelete, setProductToDelete] = useState<Product | null>(null)
+  const [deleting, setDeleting] = useState(false)
 
   /** LOAD */
   const loadProducts = async () => {
-    const res = await getProducts();
-    setProducts(res.data);
-    setAllProducts(res.data);
-  };
+    const res = await getProducts()
+    setProducts(res.data)
+    setAllProducts(res.data)
+  }
 
   useEffect(() => {
-    loadProducts();
-    getCategories().then((res) => setCategories(res.data));
-  }, []);
+    loadProducts()
+    getCategories().then((res) => setCategories(res.data))
+  }, [])
 
   /** AUTO SEARCH */
   useEffect(() => {
     const runSearch = async () => {
-      let result = allProducts;
+      let result = allProducts
 
       if (keyword.trim()) {
-        const res = await searchProducts(keyword);
-        result = res.data;
+        const res = await searchProducts(keyword)
+        result = res.data
       }
 
       if (selectedCategory !== "all") {
-        result = result.filter(
-          (p) => p.category?.id === selectedCategory
-        );
+        result = result.filter((p) => p.category?.id === selectedCategory)
       }
 
-      setProducts(result);
-    };
+      setProducts(result)
+    }
 
-    runSearch();
-  }, [keyword, selectedCategory]);
+    runSearch()
+  }, [keyword, selectedCategory, allProducts])
 
   /** DELETE */
   const confirmDelete = async () => {
-    if (!productToDelete) return;
+    if (!productToDelete) return
 
     try {
-      setDeleting(true);
-      await deleteProduct(productToDelete.id);
-      setProductToDelete(null);
-      loadProducts();
+      setDeleting(true)
+      await deleteProduct(productToDelete.id)
+      setProductToDelete(null)
+      loadProducts()
     } finally {
-      setDeleting(false);
+      setDeleting(false)
     }
-  };
+  }
+
+  const totalProducts = allProducts.length
+  const lowStockCount = allProducts.filter((p) => p.stockQuantity <= 10).length
 
   return (
-    <div className="p-6 text-white">
-      {/* HEADER */}
-      <div className="flex justify-between items-center mb-6">
-        <div>
-          <h2 className="text-2xl font-semibold">📦 Products</h2>
-          <p className="text-sm text-gray-400">
-            Full Management of Products
-          </p>
-        </div>
-
-        <Link
-          to="/products/new"
-          className="px-5 py-2 bg-blue-600 hover:bg-blue-700 rounded-lg text-sm"
-        >
-          + New product
-        </Link>
-      </div>
-
-      {/* FILTER BAR */}
-      <div className="flex flex-wrap gap-4 mb-8">
-        {/* SEARCH */}
-        <div className="relative">
-          <Search
-            size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-          />
-          <input
-            value={keyword}
-            onChange={(e) => setKeyword(e.target.value)}
-            placeholder="Search for a product..."
-            className="bg-[#111827] border border-gray-700 pl-9 pr-4 py-2 rounded-lg w-72 outline-none focus:border-blue-500"
-          />
-        </div>
-
-        {/* CATEGORY */}
-        <div className="relative">
-          <Filter
-            size={16}
-            className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400"
-          />
-          <select
-            value={selectedCategory}
-            onChange={(e) =>
-              setSelectedCategory(
-                e.target.value === "all"
-                  ? "all"
-                  : Number(e.target.value)
-              )
-            }
-            className="bg-[#111827] border border-gray-700 pl-9 pr-4 py-2 rounded-lg outline-none focus:border-blue-500"
-          >
-            <option value="all">All categories</option>
-            {categories.map((c) => (
-              <option key={c.id} value={c.id}>
-                {c.name}
-              </option>
-            ))}
-          </select>
-        </div>
-      </div>
-
-      {/* GRID */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {products.map((p) => {
-          const lowStock = p.stockQuantity <= 10;
-
-          return (
-            <div
-              key={p.id}
-              className="bg-[#111827] rounded-2xl border border-gray-800 shadow-lg overflow-hidden hover:scale-[1.02] transition"
-            >
-              <img
-                src={p.imageUrl}
-                className="h-44 w-full object-cover"
-              />
-
-              <div className="p-4 space-y-3">
-                <h3 className="text-lg font-semibold">{p.name}</h3>
-                <p className="text-xs text-gray-400">
-                  {p.category?.name || "—"}
-                </p>
-
-                <div className="flex justify-between items-center">
-                  <span className="text-blue-400 font-bold">
-                    {p.price} MAD
-                  </span>
-
-                  {lowStock ? (
-                    <span className="flex items-center gap-1 text-xs bg-red-500/20 text-red-400 px-2 py-1 rounded-full">
-                      <AlertTriangle size={14} /> Low
-                    </span>
-                  ) : (
-                    <span className="text-xs bg-green-500/20 text-green-400 px-2 py-1 rounded-full">
-                      In Stock
-                    </span>
-                  )}
-                </div>
-
-                {/* ACTIONS */}
-                <div className="flex justify-end gap-4 pt-3 border-t border-gray-700">
-                  <Link
-                    to={`/products/${p.id}`}
-                    className="hover:text-blue-400"
-                  >
-                    <Eye size={18} />
-                  </Link>
-                  <Link
-                    to={`/products/edit/${p.id}`}
-                    className="hover:text-yellow-400"
-                  >
-                    <Pencil size={18} />
-                  </Link>
-                  <button
-                    onClick={() => setProductToDelete(p)}
-                    className="hover:text-red-400"
-                  >
-                    <Trash2 size={18} />
-                  </button>
+    <div className="min-h-screen bg-background">
+      <main className="p-4 lg:p-6 space-y-6">
+        {/* Hero Section */}
+        <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-primary/20 via-primary/10 to-transparent border border-border">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-3xl" />
+          <div className="relative z-10 p-6 lg:p-8">
+            <div className="flex flex-col lg:flex-row lg:items-end lg:justify-between gap-6">
+              <div>
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="h-14 w-14 rounded-2xl bg-primary/20 flex items-center justify-center">
+                    <Package className="h-7 w-7 text-primary" />
+                  </div>
+                  <div>
+                    <h1 className="text-3xl font-bold text-foreground">Product Management</h1>
+                    <p className="text-muted-foreground text-sm mt-1">
+                      Browse, filter, and manage your inventory products
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
-          );
-        })}
-      </div>
 
-      {/* EMPTY */}
-      {products.length === 0 && (
-        <div className="text-center text-gray-400 mt-20">
-          No Product Found
-        </div>
-      )}
-
-      {/* DELETE MODAL */}
-      {productToDelete && (
-        <div className="fixed inset-0 bg-black/60 flex items-center justify-center z-50">
-          <div className="bg-[#111827] border border-gray-800 rounded-2xl shadow-2xl w-full max-w-md p-6 animate-scale-in">
-            <div className="flex justify-center mb-4">
-              <div className="p-3 rounded-full bg-red-500/20 text-red-400">
-                <AlertTriangle size={28} />
+              <div className="grid grid-cols-2 gap-4">
+                <Card className="bg-background/50 backdrop-blur border-border/50">
+                  <CardContent className="p-4 flex items-center gap-3">
+                    <div className="h-9 w-9 rounded-full bg-primary/10 flex items-center justify-center">
+                      <Boxes className="h-4 w-4 text-primary" />
+                    </div>
+                    <div>
+                      <div className="text-xs text-muted-foreground">Total Products</div>
+                      <div className="text-xl font-semibold text-foreground">{totalProducts}</div>
+                    </div>
+                  </CardContent>
+                </Card>
+                <Card className="bg-background/50 backdrop-blur border-border/50">
+                  <CardContent className="p-4 flex items-center gap-3">
+                    <div className="h-9 w-9 rounded-full bg-amber-500/10 flex items-center justify-center">
+                      <AlertTriangle className="h-4 w-4 text-amber-500" />
+                    </div>
+                    <div>
+                      <div className="text-xs text-muted-foreground">Low Stock (&le; 10)</div>
+                      <div className="text-xl font-semibold text-foreground">{lowStockCount}</div>
+                    </div>
+                  </CardContent>
+                </Card>
               </div>
-            </div>
-
-            <h3 className="text-lg font-semibold text-center mb-2">
-              Delete the Product ?
-            </h3>
-
-            <p className="text-sm text-gray-400 text-center mb-6">
-              Do you really want to delete{" "}
-              <span className="text-white font-semibold">
-                {productToDelete.name}
-              </span>{" "}
-              ? this can't be undone.
-            </p>
-
-            <div className="flex justify-end gap-3">
-              <button
-                onClick={() => setProductToDelete(null)}
-                className="px-4 py-2 rounded-lg bg-gray-700 hover:bg-gray-600 text-sm"
-              >
-                Cancel
-              </button>
-
-              <button
-                disabled={deleting}
-                onClick={confirmDelete}
-                className="px-4 py-2 rounded-lg bg-red-600 hover:bg-red-700 text-sm"
-              >
-                {deleting ? "Suppression..." : "Supprimer"}
-              </button>
             </div>
           </div>
         </div>
-      )}
 
-      {/* ANIMATION */}
-      <style>
-        {`
-          @keyframes scale-in {
-            from { transform: scale(0.9); opacity: 0; }
-            to { transform: scale(1); opacity: 1; }
-          }
-          .animate-scale-in {
-            animation: scale-in 0.2s ease-out;
-          }
-        `}
-      </style>
+        {/* Filters Bar */}
+        <div className="flex flex-col md:flex-row md:items-center gap-4">
+          <div className="relative flex-1 max-w-md">
+            <Search className="absolute left-4 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
+            <Input
+              value={keyword}
+              onChange={(e) => setKeyword(e.target.value)}
+              placeholder="Search products by name, category, or keyword..."
+              className="h-12 bg-card border-border pl-12 text-base"
+            />
+          </div>
+
+          <div className="flex items-center gap-3">
+            <div className="relative">
+              <Filter className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <select
+                value={selectedCategory}
+                onChange={(e) =>
+                  setSelectedCategory(e.target.value === "all" ? "all" : Number(e.target.value))
+                }
+                className="h-12 bg-card border border-border rounded-lg pl-10 pr-4 text-sm text-foreground min-w-[180px]"
+              >
+                <option value="all">All categories</option>
+                {categories.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <Link to="/products/new">
+              <Button className="h-12 px-6">
+                + New Product
+              </Button>
+            </Link>
+          </div>
+        </div>
+
+        {/* Products Grid */}
+        {products.length === 0 ? (
+          <Card className="bg-card border-border">
+            <CardContent className="flex flex-col items-center justify-center py-12 gap-3">
+              <Package className="h-12 w-12 text-muted-foreground" />
+              <p className="text-muted-foreground text-sm">
+                No products found. Adjust your filters or add your first product.
+              </p>
+            </CardContent>
+          </Card>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            {products.map((p) => {
+              const lowStock = p.stockQuantity <= 10
+
+              return (
+                <Card
+                  key={p.id}
+                  className="bg-card border-border hover:border-primary/50 transition-colors overflow-hidden"
+                >
+                  {p.imageUrl && (
+                    <div className="h-40 w-full overflow-hidden">
+                      <img
+                        src={p.imageUrl}
+                        alt={p.name}
+                        className="h-full w-full object-cover"
+                      />
+                    </div>
+                  )}
+
+                  <CardHeader className="pb-2">
+                    <div className="flex items-start justify-between gap-3">
+                      <div>
+                        <CardTitle className="text-base font-semibold">{p.name}</CardTitle>
+                        <p className="text-xs text-muted-foreground mt-1">
+                          {p.category?.name || "Uncategorized"}
+                        </p>
+                      </div>
+                      <Badge variant="outline" className="text-xs font-mono">
+                        {p.price} MAD
+                      </Badge>
+                    </div>
+                  </CardHeader>
+
+                  <CardContent className="space-y-3">
+                    <div className="flex items-center justify-between text-xs text-muted-foreground">
+                      <span>Stock</span>
+                      {lowStock ? (
+                        <span className="flex items-center gap-1 text-amber-500">
+                          <AlertTriangle className="h-3 w-3" />
+                          Low ({p.stockQuantity})
+                        </span>
+                      ) : (
+                        <span className="text-emerald-500">In stock ({p.stockQuantity})</span>
+                      )}
+                    </div>
+
+                    <div className="flex justify-end gap-2 pt-3 border-t border-border">
+                      <Link to={`/products/${p.id}`}>
+                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                      </Link>
+                      <Link to={`/products/edit/${p.id}`}>
+                        <Button variant="ghost" size="icon" className="h-8 w-8">
+                          <Pencil className="h-4 w-4" />
+                        </Button>
+                      </Link>
+                      <Button
+                        variant="ghost"
+                        size="icon"
+                        className="h-8 w-8 text-destructive hover:text-destructive"
+                        onClick={() => setProductToDelete(p)}
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              )
+            })}
+          </div>
+        )}
+
+        {/* Delete Modal */}
+        {productToDelete && (
+          <div className="fixed inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-50">
+            <Card className="w-full max-w-md border-border">
+              <CardHeader className="flex flex-row items-center gap-3">
+                <div className="h-10 w-10 rounded-full bg-destructive/10 flex items-center justify-center">
+                  <AlertTriangle className="h-5 w-5 text-destructive" />
+                </div>
+                <div>
+                  <CardTitle>Delete product</CardTitle>
+                  <p className="text-xs text-muted-foreground mt-1">
+                    This action cannot be undone.
+                  </p>
+                </div>
+              </CardHeader>
+              <CardContent className="space-y-4">
+                <p className="text-sm text-muted-foreground">
+                  Are you sure you want to delete{" "}
+                  <span className="font-semibold text-foreground">{productToDelete.name}</span>?
+                </p>
+                <div className="flex justify-end gap-3">
+                  <Button
+                    variant="outline"
+                    onClick={() => setProductToDelete(null)}
+                    disabled={deleting}
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    variant="destructive"
+                    onClick={confirmDelete}
+                    disabled={deleting}
+                  >
+                    {deleting ? "Deleting..." : "Delete"}
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+          </div>
+        )}
+      </main>
     </div>
-  );
+  )
 }
