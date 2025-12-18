@@ -20,7 +20,8 @@ public class SupplierServiceImpl implements SupplierService {
 
     // --- Convertir Supplier Entity en SupplierDTO ---
     private SupplierDTO toDTO(Supplier supplier) {
-        if (supplier == null) return null;
+        if (supplier == null)
+            return null;
 
         SupplierDTO dto = new SupplierDTO();
         dto.setId(supplier.getId());
@@ -40,8 +41,7 @@ public class SupplierServiceImpl implements SupplierService {
     @Override
     public SupplierDTO updateSupplier(Long id, Supplier supplier) {
         Supplier existing = getSupplierEntityById(id).orElseThrow(
-                () -> new RuntimeException("Fournisseur non trouvé avec id: " + id)
-        );
+                () -> new RuntimeException("Fournisseur non trouvé avec id: " + id));
 
         existing.setName(supplier.getName());
         existing.setContactInfo(supplier.getContactInfo());
@@ -50,24 +50,26 @@ public class SupplierServiceImpl implements SupplierService {
         return toDTO(supplierRepository.save(existing));
     }
 
-    // --- Delete Supplier ---
+    // --- Soft Delete Supplier ---
     @Override
     public void deleteSupplier(Long id) {
-        supplierRepository.deleteById(id);
+        Supplier supplier = getSupplierEntityById(id).orElseThrow(
+                () -> new RuntimeException("Fournisseur non trouvé avec id: " + id));
+        supplier.setIsActive(false);
+        supplierRepository.save(supplier);
     }
 
     // --- Get Supplier by ID ---
     @Override
     public SupplierDTO getSupplierById(Long id) {
         return toDTO(getSupplierEntityById(id).orElseThrow(
-                () -> new RuntimeException("Fournisseur non trouvé avec id: " + id)
-        ));
+                () -> new RuntimeException("Fournisseur non trouvé avec id: " + id)));
     }
 
-    // --- Get all Suppliers ---
+    // --- Get all Active Suppliers ---
     @Override
     public List<SupplierDTO> getAllSuppliers() {
-        return supplierRepository.findAll()
+        return supplierRepository.findByIsActiveTrue()
                 .stream()
                 .map(this::toDTO)
                 .collect(Collectors.toList());

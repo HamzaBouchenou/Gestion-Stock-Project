@@ -56,7 +56,8 @@ public class ClientController {
 
     // ----------- MAPPERS pour POST/PUT -----------
     private Client mapToEntity(ClientDTO dto) {
-        if (dto == null) return null;
+        if (dto == null)
+            return null;
 
         Client client = new Client();
         client.setId(dto.getId());

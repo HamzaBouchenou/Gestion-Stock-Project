@@ -31,6 +31,8 @@ export default function SuppliersPage() {
     contactInfo: "",
     adress: "",
   })
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+  const [supplierToDelete, setSupplierToDelete] = useState<Supplier | null>(null)
 
   // Load suppliers on mount
   useEffect(() => {
@@ -105,15 +107,24 @@ export default function SuppliersPage() {
     }
   }
 
-  const handleDeleteSupplier = async (id: number) => {
+  const handleDeleteSupplier = async () => {
+    if (!supplierToDelete) return
+
     try {
-      await deleteSupplier(id)
+      await deleteSupplier(supplierToDelete.id)
       toast.success("Supplier deleted successfully")
+      setIsDeleteDialogOpen(false)
+      setSupplierToDelete(null)
       loadSuppliers()
     } catch (error: any) {
       console.error("Error deleting supplier:", error)
       toast.error(error.response?.data?.message || "Failed to delete supplier")
     }
+  }
+
+  const openDeleteDialog = (supplier: Supplier) => {
+    setSupplierToDelete(supplier)
+    setIsDeleteDialogOpen(true)
   }
 
   const openEditDialog = (supplier: Supplier) => {
@@ -282,7 +293,7 @@ export default function SuppliersPage() {
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="text-destructive focus:text-destructive"
-                            onClick={() => handleDeleteSupplier(supplier.id)}
+                            onClick={() => openDeleteDialog(supplier)}
                           >
                             <Trash2 className="h-4 w-4 mr-2" />
                             Delete
@@ -357,6 +368,36 @@ export default function SuppliersPage() {
                 </>
               ) : (
                 "Save Changes"
+              )}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Delete Supplier</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete <strong>{supplierToDelete?.name}</strong>?
+              <br />
+              <br />
+              This will mark the supplier as inactive. Their purchase history will be preserved.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-3">
+            <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)} disabled={submitting}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleDeleteSupplier} disabled={submitting}>
+              {submitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                "Delete Supplier"
               )}
             </Button>
           </div>

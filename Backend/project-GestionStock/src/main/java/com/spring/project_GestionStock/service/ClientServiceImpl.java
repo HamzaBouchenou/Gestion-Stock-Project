@@ -20,7 +20,8 @@ public class ClientServiceImpl implements ClientService {
 
     // --- Convertir Client Entity en ClientDTO ---
     private ClientDTO toDTO(Client client) {
-        if (client == null) return null;
+        if (client == null)
+            return null;
 
         ClientDTO dto = new ClientDTO();
         dto.setId(client.getId());
@@ -41,8 +42,7 @@ public class ClientServiceImpl implements ClientService {
     @Override
     public ClientDTO updateClient(Long id, Client client) {
         Client existing = getClientEntityById(id).orElseThrow(
-                () -> new RuntimeException("Client non trouvé avec id: " + id)
-        );
+                () -> new RuntimeException("Client non trouvé avec id: " + id));
 
         existing.setName(client.getName());
         existing.setContact(client.getContact());
@@ -51,24 +51,26 @@ public class ClientServiceImpl implements ClientService {
         return toDTO(clientRepository.save(existing));
     }
 
-    // --- Delete Client ---
+    // --- Soft Delete Client ---
     @Override
     public void deleteClient(Long id) {
-        clientRepository.deleteById(id);
+        Client client = getClientEntityById(id).orElseThrow(
+                () -> new RuntimeException("Client non trouvé avec id: " + id));
+        client.setIsActive(false);
+        clientRepository.save(client);
     }
 
     // --- Get Client by ID ---
     @Override
     public ClientDTO getClientById(Long id) {
         return toDTO(getClientEntityById(id).orElseThrow(
-                () -> new RuntimeException("Client non trouvé avec id: " + id)
-        ));
+                () -> new RuntimeException("Client non trouvé avec id: " + id)));
     }
 
-    // --- Get all Clients ---
+    // --- Get all Active Clients ---
     @Override
     public List<ClientDTO> getAllClients() {
-        return clientRepository.findAll()
+        return clientRepository.findByIsActiveTrue()
                 .stream()
                 .map(this::toDTO)
                 .collect(Collectors.toList());

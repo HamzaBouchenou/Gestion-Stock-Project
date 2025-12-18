@@ -30,6 +30,8 @@ export default function ClientsPage() {
     email: "",
     contact: "",
   })
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false)
+  const [clientToDelete, setClientToDelete] = useState<Client | null>(null)
 
   // Load clients on mount
   useEffect(() => {
@@ -104,15 +106,24 @@ export default function ClientsPage() {
     }
   }
 
-  const handleDeleteClient = async (id: number) => {
+  const handleDeleteClient = async () => {
+    if (!clientToDelete) return
+
     try {
-      await deleteClient(id)
+      await deleteClient(clientToDelete.id)
       toast.success("Client deleted successfully")
+      setIsDeleteDialogOpen(false)
+      setClientToDelete(null)
       loadClients()
     } catch (error: any) {
       console.error("Error deleting client:", error)
       toast.error(error.response?.data?.message || "Failed to delete client")
     }
+  }
+
+  const openDeleteDialog = (client: Client) => {
+    setClientToDelete(client)
+    setIsDeleteDialogOpen(true)
   }
 
   const openEditDialog = (client: Client) => {
@@ -282,7 +293,7 @@ export default function ClientsPage() {
                           </DropdownMenuItem>
                           <DropdownMenuItem
                             className="text-destructive focus:text-destructive"
-                            onClick={() => handleDeleteClient(client.id)}
+                            onClick={() => openDeleteDialog(client)}
                           >
                             <Trash2 className="h-4 w-4 mr-2" />
                             Delete
@@ -358,6 +369,36 @@ export default function ClientsPage() {
                 </>
               ) : (
                 "Save Changes"
+              )}
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete Confirmation Dialog */}
+      <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+        <DialogContent className="max-w-md">
+          <DialogHeader>
+            <DialogTitle>Delete Client</DialogTitle>
+            <DialogDescription>
+              Are you sure you want to delete <strong>{clientToDelete?.name}</strong>?
+              <br />
+              <br />
+              This will mark the client as inactive. Their sales history will be preserved.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="flex justify-end gap-3">
+            <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)} disabled={submitting}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={handleDeleteClient} disabled={submitting}>
+              {submitting ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  Deleting...
+                </>
+              ) : (
+                "Delete Client"
               )}
             </Button>
           </div>

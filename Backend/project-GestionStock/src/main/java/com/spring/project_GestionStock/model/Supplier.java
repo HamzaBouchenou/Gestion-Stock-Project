@@ -26,4 +26,7 @@ public class Supplier {
     private String name;
     private String contactInfo;
     private String adress;
+
+    @Builder.Default
+    private Boolean isActive = true;
 }

@@ -12,7 +12,7 @@ export default function DashboardPage() {
 
   return (
     <div className="min-h-screen bg-background">
- 
+
       {/* Main */}
       <div>
         <main className="p-4 lg:p-6 space-y-6">

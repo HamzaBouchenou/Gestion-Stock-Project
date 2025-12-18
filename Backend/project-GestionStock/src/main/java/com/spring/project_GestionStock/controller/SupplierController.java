@@ -56,7 +56,8 @@ public class SupplierController {
 
     // ----------- MAPPERS pour POST/PUT -----------
     private Supplier mapToEntity(SupplierDTO dto) {
-        if (dto == null) return null;
+        if (dto == null)
+            return null;
 
         Supplier supplier = new Supplier();
         supplier.setId(dto.getId());

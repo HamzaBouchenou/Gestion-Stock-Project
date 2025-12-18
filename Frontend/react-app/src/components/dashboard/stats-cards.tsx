@@ -103,11 +103,10 @@ export function StatsCards() {
               </div>
 
               <div
-                className={`flex items-center gap-1 text-sm ${
-                  stat.trend === "up"
+                className={`flex items-center gap-1 text-sm ${stat.trend === "up"
                     ? "text-primary"
                     : "text-destructive"
-                }`}
+                  }`}
               >
                 {stat.trend === "up" ? (
                   <ArrowUpRight className="h-4 w-4" />
