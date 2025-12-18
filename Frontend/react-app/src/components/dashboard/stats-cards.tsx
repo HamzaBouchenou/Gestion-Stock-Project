@@ -6,10 +6,12 @@ import {
   TrendingUp,
   ArrowUpRight,
   ArrowDownRight,
+  DollarSign,
 } from "lucide-react"
 import { Card, CardContent } from "@/components/ui/card"
 import { getProducts } from "@/api/productService"
 import { getCategories } from "@/api/categoryService"
+import { getSales } from "@/api/salesService"
 
 interface Stat {
   title: string
@@ -24,10 +26,14 @@ export function StatsCards() {
 
   useEffect(() => {
     const loadStats = async () => {
-      const productsRes = await getProducts()
-      const categoriesRes = await getCategories()
+      const [productsRes, categoriesRes, salesRes] = await Promise.all([
+        getProducts(),
+        getCategories(),
+        getSales(),
+      ])
 
       const products = productsRes.data
+      const sales = salesRes.data
 
       const totalProducts = products.length
       const totalCategories = categoriesRes.data.length
@@ -41,6 +47,13 @@ export function StatsCards() {
         (p: any) => p.stockQuantity <= 10
       ).length
 
+      // Calculate total sales from COMPLETED orders only
+      const completedSales = sales.filter((s: any) => s.status === "COMPLETED")
+      const totalSalesRevenue = completedSales.reduce(
+        (sum: number, s: any) => sum + Number(s.totalPrice || 0),
+        0
+      )
+
       setStats([
         {
           title: "Total Products",
@@ -50,11 +63,11 @@ export function StatsCards() {
           icon: Package,
         },
         {
-          title: "Categories",
-          value: totalCategories.toString(),
-          change: "+",
+          title: "Total Sales",
+          value: `$${totalSalesRevenue.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`,
+          change: "Completed",
           trend: "up",
-          icon: ShoppingCart,
+          icon: DollarSign,
         },
         {
           title: "Low Stock Items",
