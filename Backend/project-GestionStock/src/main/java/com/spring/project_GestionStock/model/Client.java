@@ -27,10 +27,13 @@ public class Client {
     private Long id;
 
     private String name;
-    
+
     private String contact;
 
     private String email;
+
+    @Builder.Default
+    private Boolean isActive = true;
 
     @OneToMany(mappedBy = "client")
     private List<Transaction> transactions;

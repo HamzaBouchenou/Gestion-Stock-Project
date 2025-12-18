@@ -18,5 +18,5 @@ public interface ClientService {
 
     List<ClientDTO> getAllClients();
 
-    Optional<Client> getClientEntityById(Long id); 
+    Optional<Client> getClientEntityById(Long id);
 }
