@@ -2,6 +2,7 @@ package com.spring.project_GestionStock.model;
 
 import java.util.List;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -33,6 +34,7 @@ public class Client {
     private String email;
 
     @Builder.Default
+    @Column(nullable = false, columnDefinition = "boolean default true")
     private Boolean isActive = true;
 
     @OneToMany(mappedBy = "client")

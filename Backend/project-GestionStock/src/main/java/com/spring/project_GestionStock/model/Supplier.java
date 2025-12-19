@@ -1,5 +1,6 @@
 package com.spring.project_GestionStock.model;
 
+import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -28,5 +29,6 @@ public class Supplier {
     private String adress;
 
     @Builder.Default
+    @Column(nullable = false, columnDefinition = "boolean default true")
     private Boolean isActive = true;
 }

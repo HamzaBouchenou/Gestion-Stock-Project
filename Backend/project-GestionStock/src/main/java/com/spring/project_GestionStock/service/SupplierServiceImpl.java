@@ -28,6 +28,7 @@ public class SupplierServiceImpl implements SupplierService {
         dto.setName(supplier.getName());
         dto.setContactInfo(supplier.getContactInfo());
         dto.setAdress(supplier.getAdress());
+        dto.setIsActive(supplier.getIsActive());
         return dto;
     }
 

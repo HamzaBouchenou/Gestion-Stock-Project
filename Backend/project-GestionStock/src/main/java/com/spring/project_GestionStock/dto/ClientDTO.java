@@ -19,5 +19,7 @@ public class ClientDTO {
 
     private String email;
 
+    private Boolean isActive;
+
     private List<TransactionDTO> transactions;
 }

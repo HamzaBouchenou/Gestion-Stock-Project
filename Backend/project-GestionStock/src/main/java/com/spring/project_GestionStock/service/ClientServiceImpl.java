@@ -28,6 +28,7 @@ public class ClientServiceImpl implements ClientService {
         dto.setName(client.getName());
         dto.setContact(client.getContact());
         dto.setEmail(client.getEmail());
+        dto.setIsActive(client.getIsActive());
         dto.setTransactions(null); // pour éviter boucle infinie
         return dto;
     }
