@@ -14,4 +14,5 @@ public class SupplierDTO {
     private String name;
     private String contactInfo;
     private String adress;
+    private Boolean isActive;
 }
